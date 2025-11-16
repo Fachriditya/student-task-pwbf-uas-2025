@@ -34,7 +34,8 @@
 
     // Routing
 
-    Route::get('/', [SiteController::class, 'index'])->name('site.home');
+    Route::get('/', [SiteController::class, 'index'])
+        ->name('site.home');
 
     Route::get('/tentang-kami', function () {
         return view('site.tentang-kami');
@@ -65,6 +66,8 @@
                 Route::post('/jenis-hewan/store', [JenisHewanController::class, 'store'])->name('admin.jenis-hewan.store');
             Route::get('/jenis-hewan/{id}/edit', [JenisHewanController::class, 'edit'])->name('admin.jenis-hewan.edit');
                 Route::put('/jenis-hewan/{id}', [JenisHewanController::class, 'update'])->name('admin.jenis-hewan.update');
+            Route::delete('/jenis-hewan/{id}', [JenisHewanController::class, 'destroy'])->name('admin.jenis-hewan.destroy');
+            
         Route::get('/jenis-hewan', [JenisHewanController::class, 'index'])->name('admin.jenis-hewan.index');
         Route::get('/ras-hewan', [RasHewanController::class, 'index'])->name('admin.ras-hewan.index');
         Route::get('/kategori', [KategoriController::class, 'index'])->name('admin.kategori.index');

@@ -107,4 +107,28 @@ class JenisHewanController extends Controller
                              ->withInput();
         }
     }
+
+    public function destroy($id)
+    {
+        try {
+            // Hapus data berdasarkan ID menggunakan Query Builder
+            DB::table('jenis_hewan')->where('idjenis_hewan', $id)->delete();
+
+            // Redirect kembali ke index dengan pesan sukses
+            return redirect()->route('admin.jenis-hewan.index')
+                             ->with('success', 'Data jenis hewan berhasil dihapus!');
+
+        } catch (\Illuminate\Database\QueryException $e) {
+            // Tangkap error SQL, kemungkinan besar karena Foreign Key Constraint
+            // (Data ini dipakai di tabel 'ras_hewan')
+            if ($e->getCode() == '23000') { // Kode error SQL untuk integrity constraint violation
+                return redirect()->route('admin.jenis-hewan.index')
+                                 ->with('error', 'Data tidak bisa dihapus karena masih digunakan oleh tabel Ras Hewan.');
+            }
+
+            // Jika error lain
+            return redirect()->route('admin.jenis-hewan.index')
+                             ->with('error', 'Terjadi kesalahan saat menghapus data.');
+        }
+    }
 }
