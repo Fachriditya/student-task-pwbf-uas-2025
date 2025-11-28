@@ -1,0 +1,22 @@
+.form-label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+}
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+.text-danger {
+    color: #dc3545;
+    font-size: 0.9em;
+}
+.btn-default {
+    background-color: #f8f9fa;
+    color: #333;
+    border: 1px solid #ddd;
+}
+
