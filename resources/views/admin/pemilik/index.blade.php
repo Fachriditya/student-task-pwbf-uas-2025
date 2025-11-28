@@ -1,39 +1,54 @@
 @extends('layouts.main')
 @section('title', 'Manajemen Data Pemilik')
 @section('content')
+
     <div class="content-box">
-        <h1>Manajemen Data Pemilik</h1>
-        <p>Berikut adalah daftar pemilik hewan yang terdaftar di sistem.</p>
+        <h1 class="page-title">Data Pemilik Hewan</h1>
+        
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-error">{{ session('error') }}</div>
+        @endif
 
         <div class="mb-3">
-            <a href="#" class="btn btn-primary">Tambah Pemilik Baru</a>
+            <a href="{{ route('admin.pemilik.create') }}" class="btn btn-primary">Tambah Pemilik</a>
         </div>
 
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID Pemilik</th>
-                    <th>Nama User</th>
-                    <th>No. WA</th>
+                    <th>Nama Pemilik (User)</th>
+                    <th>No. WhatsApp</th>
                     <th>Alamat</th>
-                    <th>Aksi</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($pemilik as $item)
                     <tr>
-                        <td>{{ $item->idpemilik }}</td>
-                        <td>{{ $item->user?->nama ?? 'N/A' }}</td>
+                        <td>{{ $item->user->nama ?? 'User Terhapus' }}</td>
                         <td>{{ $item->no_wa }}</td>
                         <td>{{ $item->alamat }}</td>
                         <td class="text-right">
-                            <a href="#" class="btn btn-blue">Edit</a>
-                            <a href="#" class="btn btn-red">Hapus</a>
+                            <div class="action-buttons">
+                                <a href="{{ route('admin.pemilik.edit', $item->idpemilik) }}" class="btn btn-blue">Edit</a>
+                                
+                                <form action="{{ route('admin.pemilik.destroy', $item->idpemilik) }}" 
+                                      method="POST" 
+                                      onsubmit="return confirm('Hapus data pemilik {{ $item->user->nama ?? 'User Terhapus' }}?');"
+                                      class="form-delete">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-red">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center">Belum ada data pemilik yang terdaftar.</td>
+                        <td colspan="4" class="text-center">Data masih kosong.</td>
                     </tr>
                 @endforelse
             </tbody>

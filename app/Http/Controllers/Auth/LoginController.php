@@ -39,9 +39,7 @@ class LoginController extends Controller
                 ->withInput();
         }
 
-        $user = User::with(['roleUser' => function($query) {
-            $query->where('status', 1);
-        }, 'roleUser.role'])
+        $user = User::with('roles')
             ->where('email', $request->input('email'))
             ->first();
 
@@ -57,7 +55,13 @@ class LoginController extends Controller
                 ->withInput();
         }
         
-        $namaRole = Role::where('idrole', $user->roleUser[0]->idrole ?? null)->first();
+        $roleUtama = $user->roles->first();
+
+        if (!$roleUtama) {
+             return redirect()->back()
+                ->withErrors(['email' => 'Akun ini belum memiliki Role / Hak Akses.'])
+                ->withInput();
+        }
 
         Auth::login($user);
 
@@ -65,24 +69,24 @@ class LoginController extends Controller
             'user_id' => $user->iduser,
             'user_name' => $user->nama,
             'user_email' => $user->email,
-            'user_role' => $user->roleUser[0]->idrole ?? 'user',
-            'user_role_name' => $namaRole->nama_role ?? 'User',
-            'user_status' => $user->roleUser[0]->status ?? 'active'
+            'user_role' => $roleUtama->idrole,
+            'user_role_name' => $roleUtama->nama_role,
+            'user_status' => 'active'
         ]);
 
-        $userRole = $user->roleUser[0]->idrole ?? null;
+        $roleId = $roleUtama->idrole;
 
-        switch ($userRole) {
-            case '1':
+        switch ($roleId) {
+            case 1:
                 return redirect()->route('admin.dashboard.index')->with('success', 'Login berhasil!');
-            case '2':
+            case 2:
                 return redirect()->route('dokter.dashboard.index')->with('success', 'Login berhasil!');
-            case '3':
+            case 3:
                 return redirect()->route('perawat.dashboard.index')->with('success', 'Login berhasil!');
-            case '4':
+            case 4:
                 return redirect()->route('resepsionis.dashboard.index')->with('success', 'Login berhasil!');
             default:
-                return redirect('/');
+                return redirect('/')->with('success', 'Login berhasil sebagai ' . $roleUtama->nama_role);
         }
     }
 
@@ -91,6 +95,6 @@ class LoginController extends Controller
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
-        return redirect('/')->with('success', 'Logout berhasil!');
+        return redirect('/login')->with('success', 'Logout berhasil!');
     }
 }

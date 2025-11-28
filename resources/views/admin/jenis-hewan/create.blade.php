@@ -1,7 +1,7 @@
 @extends('layouts.main')
 @section('title', 'Tambah Jenis Hewan')
-
 @section('content')
+
     <div class="content-box">
         <h1>Tambah Jenis Hewan Baru</h1>
         <p>Silakan masukkan nama jenis hewan yang ingin ditambahkan.</p>

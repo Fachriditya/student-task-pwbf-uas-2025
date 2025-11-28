@@ -6,6 +6,8 @@
     <title>@yield('title', 'RSHP')</title>
     
     <link rel="stylesheet" href="{{ asset('css/user pages/admin/admin-styles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/user pages/admin/form-styles.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/user pages/login-styles.css') }}">   
     
     @stack('styles')
 </head>
@@ -48,6 +50,11 @@
                 <li><a href="{{ route('admin.kategori.index') }}">Data Kategori</a></li>
                 <li><a href="{{ route('admin.kategori-klinis.index') }}">Data Kategori Klinis</a></li>
                 <li><a href="{{ route('admin.tindakan-terapi.index') }}">Data Tindakan Terapi</a></li>
+
+                <li class="sidebar-label">DATA TRANSAKSI</li>
+                <li><a href="{{ route('admin.user.index') }}">Jadwal Temu Dokter</a></li>
+                <li><a href="{{ route('admin.user.index') }}">Data Rekam Medis</a></li>
+                <li><a href="{{ route('admin.user.index') }}">Detail Rekam Medis</a></li>
 
             @elseif (session('user_role') == 4)
                 <li class="sidebar-label">DASHBOARD</li>

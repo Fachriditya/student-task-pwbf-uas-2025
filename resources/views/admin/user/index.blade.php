@@ -1,14 +1,27 @@
 @extends('layouts.main')
 @section('title', 'Manajemen Data User')
+
 @section('content')
 
     <div class="content-box">
 
-        <h1>Daftar User</h1>
+        <h1 class="page-title">Daftar User</h1>
         <p>Berikut adalah daftar user yang terdaftar di sistem.</p>
 
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-error">
+                {{ session('error') }}
+            </div>
+        @endif
+
         <div class="mb-3">
-            <a href="#" class="btn btn-primary">Tambah User</a>
+            <a href="{{ route('admin.user.create') }}" class="btn btn-primary">Tambah User</a>
         </div>
 
         <table class="data-table">
@@ -17,7 +30,7 @@
                     <th>ID</th>
                     <th>Nama</th>
                     <th>Email</th>
-                    <th>Aksi</th> 
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -27,8 +40,24 @@
                         <td>{{ $user->nama }}</td>
                         <td>{{ $user->email }}</td>
                         <td class="text-right">
-                            <a href="#" class="btn btn-blue">Edit</a>
-                            <a href="#" class="btn btn-red">Hapus</a>
+                            
+                            <div class="action-buttons">
+                                <a href="{{ route('admin.user.edit', $user->iduser) }}" class="btn btn-blue">Edit</a>
+                                
+                                <form action="{{ route('admin.user.destroy', $user->iduser) }}" 
+                                      method="POST" 
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus user {{ $user->nama }}?');"
+                                      class="form-delete">
+                                    
+                                    @csrf
+                                    @method('DELETE')
+                                    
+                                    <button type="submit" class="btn btn-red">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
+
                         </td>
                     </tr>
                 @empty
@@ -40,4 +69,5 @@
         </table>
 
     </div>
-    @endsection
+
+@endsection

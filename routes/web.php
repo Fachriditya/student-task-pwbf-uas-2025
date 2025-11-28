@@ -1,124 +1,128 @@
-    <?php
+<?php
 
-    // Admin Properties
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Site\SiteController;
+use App\Http\Controllers\Admin\DashboardAdminController;
+use App\Http\Controllers\Admin\JenisHewanController;
+use App\Http\Controllers\Admin\RasHewanController;
+use App\Http\Controllers\Admin\KategoriController;
+use App\Http\Controllers\Admin\KategoriKlinisController;
+use App\Http\Controllers\Admin\TindakanTerapiController;
+use App\Http\Controllers\Admin\PetController;
+use App\Http\Controllers\Admin\RoleController;
+use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\PemilikController;
+use App\Http\Controllers\Resepsionis\DashboardResepsionisController;
+use App\Http\Controllers\Perawat\DashboardPerawatController;
+use App\Http\Controllers\Dokter\DashboardDokterController;
+use App\Http\Controllers\Pemilik\DashboardPemilikController;
 
-    use Illuminate\Support\Facades\Route;
-    use Illuminate\Support\Facades\Auth;
-    use App\Http\Controllers\Site\SiteController;
-    use App\Http\Controllers\Admin\DashboardAdminController;
-    use App\Http\Controllers\Admin\JenisHewanController;
-    use App\Http\Controllers\Admin\RasHewanController;
-    use App\Http\Controllers\Admin\KategoriController;
-    use App\Http\Controllers\Admin\KategoriKlinisController;
-    use App\Http\Controllers\Admin\TindakanTerapiController;
-    use App\Http\Controllers\Admin\PetController;
-    use App\Http\Controllers\Admin\RoleController;
-    use App\Http\Controllers\Admin\UserController;
-    use App\Http\Controllers\Admin\PemilikController;
+Route::get('/', [SiteController::class, 'index'])
+    ->name('site.home');
 
-    // Resepsionis Properties
+Route::get('/tentang-kami', function () {
+    return view('site.tentang-kami');
+})->name('site.tentang-kami');
 
-    use App\Http\Controllers\Resepsionis\DashboardResepsionisController;
+Route::get('/layanan', function () {
+    return view('site.layanan');
+})->name('site.layanan');
 
-    // Perawat Properties
+Route::get('/kontak', function () {
+    return view('site.kontak');
+})->name('site.kontak');
 
-    use App\Http\Controllers\Perawat\DashboardPerawatController;
+Route::get('/cek-koneksi', [SiteController::class, 'cekKoneksi'])->name('site.cek-koneksi');
 
-    // Dokter Properties
+Auth::routes();
 
-    use App\Http\Controllers\Dokter\DashboardDokterController;
-
-    // Pemilik Properties
-
-    use App\Http\Controllers\Pemilik\DashboardPemilikController;
-
-    // Routing
-
-    Route::get('/', [SiteController::class, 'index'])
-        ->name('site.home');
-
-    Route::get('/tentang-kami', function () {
-        return view('site.tentang-kami');
-    })->name('site.tentang-kami');
-
-    Route::get('/layanan', function () {
-        return view('site.layanan');
-    })->name('site.layanan');
-
-    Route::get('/kontak', function () {
-        return view('site.kontak');
-    })->name('site.kontak');
-
-    Route::get('/cek-koneksi', [SiteController::class, 'cekKoneksi'])->name('site.cek-koneksi');
-
-    Auth::routes();
-
-/*
-|--------------------------------------------------------------------------
-| Rute Admin (Role ID 1)
-|--------------------------------------------------------------------------
-*/
-
-    Route::group(['prefix' => 'admin', 'middleware' => 'isAdmin'], function () {
-        Route::get('/dashboard', [DashboardAdminController::class, 'index'])->name('admin.dashboard.index');
-        Route::get('/jenis-hewan', [JenisHewanController::class, 'index'])->name('admin.jenis-hewan.index');
-            Route::get('/jenis-hewan/create', [JenisHewanController::class, 'create'])->name('admin.jenis-hewan.create');
-                Route::post('/jenis-hewan/store', [JenisHewanController::class, 'store'])->name('admin.jenis-hewan.store');
-            Route::get('/jenis-hewan/{id}/edit', [JenisHewanController::class, 'edit'])->name('admin.jenis-hewan.edit');
-                Route::put('/jenis-hewan/{id}', [JenisHewanController::class, 'update'])->name('admin.jenis-hewan.update');
-            Route::delete('/jenis-hewan/{id}', [JenisHewanController::class, 'destroy'])->name('admin.jenis-hewan.destroy');
-            
-        Route::get('/jenis-hewan', [JenisHewanController::class, 'index'])->name('admin.jenis-hewan.index');
-        Route::get('/ras-hewan', [RasHewanController::class, 'index'])->name('admin.ras-hewan.index');
-        Route::get('/kategori', [KategoriController::class, 'index'])->name('admin.kategori.index');
-        Route::get('/kategori-klinis', [KategoriKlinisController::class, 'index'])->name('admin.kategori-klinis.index');
-        Route::get('/tindakan-terapi', [TindakanTerapiController::class, 'index'])->name('admin.tindakan-terapi.index');
-        Route::get('/pet', [PetController::class, 'index'])->name('admin.pet.index');
-        Route::get('/role', [RoleController::class, 'index'])->name('admin.role.index');
-        Route::get('/user', [UserController::class, 'index'])->name('admin.user.index');
-        Route::get('/pemilik', [PemilikController::class, 'index'])->name('admin.pemilik.index');
-    });
-
-/*
-|--------------------------------------------------------------------------
-| Rute Resepsionis (Role ID 4)
-|--------------------------------------------------------------------------
-*/
-
-    Route::middleware(['isResepsionis'])
-        ->prefix('resepsionis') 
-        ->group(function () {
+Route::group(['prefix' => 'admin', 'middleware' => 'isAdmin'], function () {
     
+    Route::get('/dashboard', [DashboardAdminController::class, 'index'])->name('admin.dashboard.index');
+
+    Route::get('/user', [UserController::class, 'index'])->name('admin.user.index');
+    Route::get('/user/create', [UserController::class, 'create'])->name('admin.user.create');
+    Route::post('/user', [UserController::class, 'store'])->name('admin.user.store');
+    Route::get('/user/{id}/edit', [UserController::class, 'edit'])->name('admin.user.edit');
+    Route::put('/user/{id}', [UserController::class, 'update'])->name('admin.user.update');
+    Route::delete('/user/{id}', [UserController::class, 'destroy'])->name('admin.user.destroy');
+
+    Route::get('/role', [RoleController::class, 'index'])->name('admin.role.index');
+    Route::get('/role/create', [RoleController::class, 'create'])->name('admin.role.create');
+    Route::post('/role', [RoleController::class, 'store'])->name('admin.role.store');
+    Route::get('/role/{id}/edit', [RoleController::class, 'edit'])->name('admin.role.edit');
+    Route::put('/role/{id}', [RoleController::class, 'update'])->name('admin.role.update');
+    Route::delete('/role/{id}', [RoleController::class, 'destroy'])->name('admin.role.destroy');
+    
+    Route::get('/jenis-hewan', [JenisHewanController::class, 'index'])->name('admin.jenis-hewan.index');
+    Route::get('/jenis-hewan/create', [JenisHewanController::class, 'create'])->name('admin.jenis-hewan.create');
+    Route::post('/jenis-hewan/store', [JenisHewanController::class, 'store'])->name('admin.jenis-hewan.store');
+    Route::get('/jenis-hewan/{id}/edit', [JenisHewanController::class, 'edit'])->name('admin.jenis-hewan.edit');
+    Route::put('/jenis-hewan/{id}', [JenisHewanController::class, 'update'])->name('admin.jenis-hewan.update');
+    Route::delete('/jenis-hewan/{id}', [JenisHewanController::class, 'destroy'])->name('admin.jenis-hewan.destroy');
+
+    Route::get('/ras-hewan', [RasHewanController::class, 'index'])->name('admin.ras-hewan.index');
+    Route::get('/ras-hewan/create', [RasHewanController::class, 'create'])->name('admin.ras-hewan.create');
+    Route::post('/ras-hewan', [RasHewanController::class, 'store'])->name('admin.ras-hewan.store');
+    Route::get('/ras-hewan/{id}/edit', [RasHewanController::class, 'edit'])->name('admin.ras-hewan.edit');
+    Route::put('/ras-hewan/{id}', [RasHewanController::class, 'update'])->name('admin.ras-hewan.update');
+    Route::delete('/ras-hewan/{id}', [RasHewanController::class, 'destroy'])->name('admin.ras-hewan.destroy');
+
+    Route::get('/pemilik', [PemilikController::class, 'index'])->name('admin.pemilik.index');
+    Route::get('/pemilik/create', [PemilikController::class, 'create'])->name('admin.pemilik.create');
+    Route::post('/pemilik', [PemilikController::class, 'store'])->name('admin.pemilik.store');
+    Route::get('/pemilik/{id}/edit', [PemilikController::class, 'edit'])->name('admin.pemilik.edit');
+    Route::put('/pemilik/{id}', [PemilikController::class, 'update'])->name('admin.pemilik.update');
+    Route::delete('/pemilik/{id}', [PemilikController::class, 'destroy'])->name('admin.pemilik.destroy');
+
+    Route::get('/pet', [PetController::class, 'index'])->name('admin.pet.index');
+    Route::get('/pet/create', [PetController::class, 'create'])->name('admin.pet.create');
+    Route::post('/pet', [PetController::class, 'store'])->name('admin.pet.store');
+    Route::get('/pet/{id}/edit', [PetController::class, 'edit'])->name('admin.pet.edit');
+    Route::put('/pet/{id}', [PetController::class, 'update'])->name('admin.pet.update');
+    Route::delete('/pet/{id}', [PetController::class, 'destroy'])->name('admin.pet.destroy');
+
+    Route::get('/kategori', [KategoriController::class, 'index'])->name('admin.kategori.index');
+    Route::get('/kategori/create', [KategoriController::class, 'create'])->name('admin.kategori.create');
+    Route::post('/kategori', [KategoriController::class, 'store'])->name('admin.kategori.store');
+    Route::get('/kategori/{id}/edit', [KategoriController::class, 'edit'])->name('admin.kategori.edit');
+    Route::put('/kategori/{id}', [KategoriController::class, 'update'])->name('admin.kategori.update');
+    Route::delete('/kategori/{id}', [KategoriController::class, 'destroy'])->name('admin.kategori.destroy');
+
+    Route::get('/kategori-klinis', [KategoriKlinisController::class, 'index'])->name('admin.kategori-klinis.index');
+    Route::get('/kategori-klinis/create', [KategoriKlinisController::class, 'create'])->name('admin.kategori-klinis.create');
+    Route::post('/kategori-klinis', [KategoriKlinisController::class, 'store'])->name('admin.kategori-klinis.store');
+    Route::get('/kategori-klinis/{id}/edit', [KategoriKlinisController::class, 'edit'])->name('admin.kategori-klinis.edit');
+    Route::put('/kategori-klinis/{id}', [KategoriKlinisController::class, 'update'])->name('admin.kategori-klinis.update');
+    Route::delete('/kategori-klinis/{id}', [KategoriKlinisController::class, 'destroy'])->name('admin.kategori-klinis.destroy');
+
+    Route::get('/tindakan-terapi', [TindakanTerapiController::class, 'index'])->name('admin.tindakan-terapi.index');
+    Route::get('/tindakan-terapi/create', [TindakanTerapiController::class, 'create'])->name('admin.tindakan-terapi.create');
+    Route::post('/tindakan-terapi', [TindakanTerapiController::class, 'store'])->name('admin.tindakan-terapi.store');
+    Route::get('/tindakan-terapi/{id}/edit', [TindakanTerapiController::class, 'edit'])->name('admin.tindakan-terapi.edit');
+    Route::put('/tindakan-terapi/{id}', [TindakanTerapiController::class, 'update'])->name('admin.tindakan-terapi.update');
+    Route::delete('/tindakan-terapi/{id}', [TindakanTerapiController::class, 'destroy'])->name('admin.tindakan-terapi.destroy');
+        
+});
+
+Route::middleware(['isResepsionis'])
+    ->prefix('resepsionis') 
+    ->group(function () {
     Route::get('/dashboard', [DashboardResepsionisController::class, 'index'])
-        ->name('resepsionis.dashboard.index');
-    
-    });
+        ->name('resepsionis.dashboard');
+});
 
-/*
-|--------------------------------------------------------------------------
-| Rute Perawat (Role ID 3)
-|--------------------------------------------------------------------------
-*/
-
-    Route::middleware(['isPerawat'])
-        ->prefix('perawat') 
-        ->group(function () {
-    
+Route::middleware(['isPerawat'])
+    ->prefix('perawat') 
+    ->group(function () {
     Route::get('/dashboard', [DashboardPerawatController::class, 'index'])
-        ->name('perawat.dashboard.index');
-    });
+        ->name('perawat.dashboard');
+});
 
-/*
-|--------------------------------------------------------------------------
-| Rute Dokter (Role ID 2)
-|--------------------------------------------------------------------------
-*/
-
-    Route::middleware(['isDokter'])
-        ->prefix('dokter') 
-        ->group(function () {
-    
+Route::middleware(['isDokter'])
+    ->prefix('dokter') 
+    ->group(function () {
     Route::get('/dashboard', [DashboardDokterController::class, 'index'])
-        ->name('dokter.dashboard.index');
-    });
-
+        ->name('dokter.dashboard');
+});

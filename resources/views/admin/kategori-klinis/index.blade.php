@@ -4,10 +4,17 @@
 
     <div class="content-box">
 
-        <h1>Manajemen Data Kategori Klinis</h1>
+        <h1 class="page-title">Manajemen Data Kategori Klinis</h1>
         
+        @if (session('success'))
+            <div class="alert alert-success">{{ session('success') }}</div>
+        @endif
+        @if (session('error'))
+            <div class="alert alert-error">{{ session('error') }}</div>
+        @endif
+
         <div class="mb-3">
-            <a href="#" class="btn btn-primary">Tambah Kategori Klinis Baru</a>
+            <a href="{{ route('admin.kategori-klinis.create') }}" class="btn btn-primary">Tambah Kategori Klinis Baru</a>
         </div>
 
         <table class="data-table">
@@ -15,7 +22,7 @@
                 <tr>
                     <th>ID</th>
                     <th>Nama Kategori Klinis</th> 
-                    <th>Aksi</th>
+                    <th class="text-right">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -23,9 +30,19 @@
                     <tr>
                         <td>{{ $item->idkategori_klinis }}</td>
                         <td>{{ $item->nama_kategori_klinis }}</td>
-                        <td>
-                            <a href="#" class="btn btn-blue">Edit</a>
-                            <a href="#" class="btn btn-red">Hapus</a>
+                        <td class="text-right">
+                            <div class="action-buttons">
+                                <a href="{{ route('admin.kategori-klinis.edit', $item->idkategori_klinis) }}" class="btn btn-blue">Edit</a>
+                                
+                                <form action="{{ route('admin.kategori-klinis.destroy', $item->idkategori_klinis) }}" 
+                                      method="POST" 
+                                      onsubmit="return confirm('Hapus kategori {{ $item->nama_kategori_klinis }}?');"
+                                      class="form-delete">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-red">Hapus</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @empty
@@ -37,4 +54,4 @@
         </table>
     
     </div>
-    @endsection
+@endsection

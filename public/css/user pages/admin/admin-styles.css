@@ -1,3 +1,6 @@
+/* =================================
+   BASE STYLES
+   ================================= */
 body, html {
     margin: 0;
     padding: 0;
@@ -19,7 +22,7 @@ body, html {
     color: white;
     box-shadow: 2px 0 5px rgba(0,0,0,0.1);
     display: flex;
-    flex-direction: column; /* Tumpukan vertikal dari atas ke bawah */
+    flex-direction: column;
 }
 
 .sidebar-header {
@@ -39,8 +42,8 @@ body, html {
     list-style: none;
     padding: 0;
     margin: 20px 0;
-    flex-grow: 1; /* Mengisi sisa ruang yang tersedia */
-    overflow-y: auto; /* Hanya area ini yang bisa di-scroll */
+    flex-grow: 1;
+    overflow-y: auto;
 }
 
 .sidebar-nav li a {
@@ -56,24 +59,20 @@ body, html {
     color: #1e3a8a;
 }
 
-/* =================================
-   Label Grup Menu Sidebar
-   ================================= */
+/* Label Grup Menu Sidebar */
 .sidebar-label {
-    padding: 10px 20px 10px 15px; /* Padding kiri lebih kecil dari menu item */
-    font-size: 1em; /* Ukuran font sama dengan menu item */
-    font-weight: 700; /* Teks tebal */
-    color: #ffd700; /* Warna emas konsisten dengan header */
-    text-transform: uppercase; /* Huruf kapital semua */
-    margin-top: 10px; /* Jarak dari grup menu sebelumnya */
+    padding: 10px 20px 10px 15px;
+    font-size: 1em;
+    font-weight: 700;
+    color: #ffd700;
+    text-transform: uppercase;
+    margin-top: 10px;
 }
 
-/* =================================
-   Area Logout Sidebar
-   ================================= */
+/* Area Logout Sidebar */
 .sidebar-logout-wrapper {
-    flex-shrink: 0; /* Mencegah area ini mengecil */
-    border-top: 1px solid rgba(255, 255, 255, 0.1); /* Garis pemisah atas */
+    flex-shrink: 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .sidebar-logout-wrapper a {
@@ -93,7 +92,7 @@ body, html {
    Konten Utama
    ================================= */
 .content {
-    margin-left: 260px; /* Sesuaikan dengan lebar sidebar */
+    margin-left: 260px;
     padding: 30px;
 }
 
@@ -106,9 +105,7 @@ body, html {
     margin-top: 0;
 }
 
-/* =================================
-   Container Konten
-   ================================= */
+/* Container Konten */
 .content-box {
     background: #ffffff;
     border-radius: 8px;
@@ -120,42 +117,89 @@ body, html {
 }
 
 /* =================================
+   Form Elements (Tambahan)
+   ================================= */
+.form-label {
+    font-weight: 600;
+    margin-bottom: 5px;
+    display: block;
+}
+
+.form-control {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+}
+
+/* =================================
+   Alerts
+   ================================= */
+.alert {
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 1px solid transparent;
+    border-radius: 5px;
+}
+
+.alert-success {
+    background-color: #d4edda;
+    color: #155724;
+    border-color: #c3e6cb;
+}
+
+.alert-error {
+    background-color: #f8d7da;
+    color: #721c24;
+    border-color: #f5c6cb;
+}
+
+.text-danger {
+    color: #dc3545;
+    font-size: 0.9em;
+    margin-top: 5px;
+    display: block;
+}
+
+/* =================================
    Styling Tabel Data
    ================================= */
 .data-table {
     width: 100%;
-    border-collapse: collapse; /* Garis border menyatu */
+    border-collapse: collapse;
     margin-top: 20px;
 }
 
 .data-table th,
 .data-table td {
     padding: 15px;
-    border-bottom: 1px solid #eee; /* Garis pemisah bawah */
+    border-bottom: 1px solid #eee;
     text-align: left;
+    vertical-align: middle; /* Penting biar tombol ada di tengah vertikal */
 }
 
 .data-table th {
-    background-color: #f9fafb; /* Background header tabel */
+    background-color: #f9fafb;
     font-weight: 600;
     color: #555;
-    text-transform: uppercase; /* Huruf kapital untuk header */
+    text-transform: uppercase;
     font-size: 0.85em;
 }
 
 .data-table tbody tr:hover {
-    background-color: #f4f7f6; /* Efek hover pada baris */
+    background-color: #f4f7f6;
 }
 
 /* =================================
-   Utility Classes
+   Buttons & Utility
    ================================= */
 .valign-top {
-    vertical-align: top; /* Rata atas untuk konten sel */
+    vertical-align: top;
 }
 
 .mb-3 {
-    margin-bottom: 20px; /* Margin bawah 20px */
+    margin-bottom: 20px;
 }
 
 .btn {
@@ -170,43 +214,34 @@ body, html {
     cursor: pointer;
     transition: background-color 0.3s ease;
     text-align: center;
+    line-height: 1.5;
 }
 
-.btn-primary {
-    background-color: #1e3a8a; /* Warna primary navy */
+.btn-primary { background-color: #1e3a8a; }
+.btn-primary:hover { background-color: #1c327a; }
+
+.btn-blue { background-color: #3b82f6; }
+.btn-blue:hover { background-color: #2563eb; }
+
+.btn-red { background-color: #ef4444; }
+.btn-red:hover { background-color: #dc2626; }
+
+.btn-default {
+    background-color: #f8f9fa;
+    color: #333;
+    border: 1px solid #ddd;
 }
 
-.btn-primary:hover {
-    background-color: #1c327a; /* Warna hover yang lebih gelap */
-}
-
-.btn-blue {
-    background-color: #3b82f6; /* Warna biru */
-}
-
-.btn-blue:hover {
-    background-color: #2563eb; /* Warna biru hover */
-}
-
-.btn-red {
-    background-color: #ef4444; /* Warna merah */
-}
-
-.btn-red:hover {
-    background-color: #dc2626; /* Warna merah hover */
-}
-
-.text-center {
-    text-align: center; /* Rata tengah teks */
-}
+.text-center { text-align: center; }
+.text-right { text-align: right; }
 
 /* =================================
    Grid Statistik Dashboard
    ================================= */
 .stat-grid {
     display: grid;
-    grid-template-columns: repeat(4, 1fr); /* 4 kolom dengan lebar sama */
-    gap: 20px; /* Jarak antar kartu */
+    grid-template-columns: repeat(4, 1fr);
+    gap: 20px;
 }
 
 .stat-card {
@@ -215,12 +250,12 @@ body, html {
     padding: 20px;
     border-radius: 8px;
     text-align: center;
-    transition: transform 0.2s, box-shadow 0.2s; /* Efek transisi halus */
+    transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .stat-card:hover {
-    transform: translateY(-5px); /* Efek angkat saat hover */
-    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08); /* Bayangan saat hover */
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.08);
 }
 
 .stat-card h3 {
@@ -235,17 +270,25 @@ body, html {
     margin-bottom: 0;
     font-size: 32px;
     font-weight: 700;
-    color: #192a56; /* Warna teks statistik */
+    color: #192a56;
+}
+
+@media (max-width: 768px) {
+    .stat-grid { grid-template-columns: repeat(2, 1fr); }
+    .content { margin-left: 0; }
 }
 
 /* =================================
-   Responsive Design
+   FIX TOMBOL AKSI (WAJIB ADA)
    ================================= */
-@media (max-width: 768px) {
-    .stat-grid {
-        grid-template-columns: repeat(2, 1fr); /* 2 kolom di tablet */
-    }
-    .content {
-        margin-left: 0; /* Sidebar disembunyikan di mobile */
-    }
+.action-buttons {
+    display: flex; /* Bikin isinya sejajar */
+    justify-content: flex-end; /* Rata kanan */
+    gap: 5px; /* Jarak antar tombol */
+    align-items: center;
+}
+
+.form-delete {
+    margin: 0;
+    display: inline-block;
 }

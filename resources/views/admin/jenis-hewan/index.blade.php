@@ -1,7 +1,7 @@
 @extends('layouts.main')
 @section('title', 'Daftar Jenis Hewan')
-@section('content')
 
+@section('content')
     <div class="content-box">
 
         <h1>Data Jenis Hewan</h1>
@@ -43,7 +43,7 @@
                     <tr>
                         <td colspan="3" class="text-center">Data masih kosong.</td>
                     </tr>
-                @endforelse {{-- <-- SUDAH DIPERBAIKI (sebelumnya @endfGorelse) --}}
+                @endforelse
             </tbody>
         </table>
 
