@@ -13,13 +13,16 @@ use App\Http\Controllers\Admin\PetController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\PemilikController;
+use App\Http\Controllers\Admin\TemuDokterController as AdminTemuDokterController;
+use App\Http\Controllers\Admin\RekamMedisController as AdminRekamMedis;
 use App\Http\Controllers\Resepsionis\DashboardResepsionisController;
 use App\Http\Controllers\Perawat\DashboardPerawatController;
 use App\Http\Controllers\Dokter\DashboardDokterController;
 use App\Http\Controllers\Pemilik\DashboardPemilikController;
+use App\Http\Controllers\Dokter\RekamMedisController as DokterRekamMedis;
+use App\Http\Controllers\Admin\DetailRekamMedisController as AdminDetailRekamMedisController;
 
-Route::get('/', [SiteController::class, 'index'])
-    ->name('site.home');
+Route::get('/', [SiteController::class, 'index'])->name('site.home');
 
 Route::get('/tentang-kami', function () {
     return view('site.tentang-kami');
@@ -103,7 +106,27 @@ Route::group(['prefix' => 'admin', 'middleware' => 'isAdmin'], function () {
     Route::get('/tindakan-terapi/{id}/edit', [TindakanTerapiController::class, 'edit'])->name('admin.tindakan-terapi.edit');
     Route::put('/tindakan-terapi/{id}', [TindakanTerapiController::class, 'update'])->name('admin.tindakan-terapi.update');
     Route::delete('/tindakan-terapi/{id}', [TindakanTerapiController::class, 'destroy'])->name('admin.tindakan-terapi.destroy');
-        
+
+    Route::get('/temu-dokter', [AdminTemuDokterController::class, 'index'])->name('admin.temu-dokter.index');
+    Route::get('/temu-dokter/create', [AdminTemuDokterController::class, 'create'])->name('admin.temu-dokter.create');
+    Route::post('/temu-dokter', [AdminTemuDokterController::class, 'store'])->name('admin.temu-dokter.store');
+    Route::get('/temu-dokter/{id}/edit', [AdminTemuDokterController::class, 'edit'])->name('admin.temu-dokter.edit');
+    Route::put('/temu-dokter/{id}', [AdminTemuDokterController::class, 'update'])->name('admin.temu-dokter.update');
+    Route::delete('/temu-dokter/{id}', [AdminTemuDokterController::class, 'destroy'])->name('admin.temu-dokter.destroy');
+
+    Route::get('/rekam-medis', [AdminRekamMedis::class, 'index'])->name('admin.rekam-medis.index');
+    Route::get('/rekam-medis/create', [AdminRekamMedis::class, 'create'])->name('admin.rekam-medis.create');
+    Route::post('/rekam-medis', [AdminRekamMedis::class, 'store'])->name('admin.rekam-medis.store');
+    Route::get('/rekam-medis/{id}', [AdminRekamMedis::class, 'show'])->name('admin.rekam-medis.show');
+    Route::get('/rekam-medis/{id}/edit', [AdminRekamMedis::class, 'edit'])->name('admin.rekam-medis.edit');
+    Route::put('/rekam-medis/{id}', [AdminRekamMedis::class, 'update'])->name('admin.rekam-medis.update');
+    Route::delete('/rekam-medis/{id}', [AdminRekamMedis::class, 'destroy'])->name('admin.rekam-medis.destroy');
+
+    Route::get('/detail-rekam-medis', [AdminDetailRekamMedisController::class, 'index'])->name('admin.detail-rekam-medis.index');
+    Route::get('/detail-rekam-medis/create', [AdminDetailRekamMedisController::class, 'create'])->name('admin.detail-rekam-medis.create');
+    Route::post('/detail-rekam-medis', [AdminDetailRekamMedisController::class, 'store'])->name('admin.detail-rekam-medis.store');
+    Route::get('/detail-rekam-medis/{id}/edit', [AdminDetailRekamMedisController::class, 'edit'])->name('admin.detail-rekam-medis.edit');
+    Route::put('/detail-rekam-medis/{id}', [AdminDetailRekamMedisController::class, 'update'])->name('admin.detail-rekam-medis.update');
 });
 
 Route::middleware(['isResepsionis'])
@@ -123,6 +146,10 @@ Route::middleware(['isPerawat'])
 Route::middleware(['isDokter'])
     ->prefix('dokter') 
     ->group(function () {
-    Route::get('/dashboard', [DashboardDokterController::class, 'index'])
-        ->name('dokter.dashboard');
+    
+    Route::get('/dashboard', [DashboardDokterController::class, 'index'])->name('dokter.dashboard');
+
+    Route::get('/rekam-medis', [DokterRekamMedis::class, 'index'])->name('dokter.rekam-medis.index');
+    Route::get('/rekam-medis/{id}/create', [DokterRekamMedis::class, 'create'])->name('dokter.rekam-medis.create');
+    Route::post('/rekam-medis', [DokterRekamMedis::class, 'store'])->name('dokter.rekam-medis.store');
 });

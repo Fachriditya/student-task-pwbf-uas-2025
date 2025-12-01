@@ -52,9 +52,9 @@
                 <li><a href="{{ route('admin.tindakan-terapi.index') }}">Data Tindakan Terapi</a></li>
 
                 <li class="sidebar-label">DATA TRANSAKSI</li>
-                <li><a href="{{ route('admin.user.index') }}">Jadwal Temu Dokter</a></li>
-                <li><a href="{{ route('admin.user.index') }}">Data Rekam Medis</a></li>
-                <li><a href="{{ route('admin.user.index') }}">Detail Rekam Medis</a></li>
+                <li><a href="{{ route('admin.temu-dokter.index') }}">Jadwal Temu Dokter</a></li>
+                <li><a href="{{ route('admin.rekam-medis.index') }}">Data Rekam Medis</a></li>
+                <li><a href="{{ route('admin.detail-rekam-medis.index') }}">Detail Rekam Medis</a></li>
 
             @elseif (session('user_role') == 4)
                 <li class="sidebar-label">DASHBOARD</li>
@@ -73,8 +73,8 @@
                 <li><a href="{{ route('dokter.dashboard.index') }}">Dashboard</a></li>
                 
                 <li class="sidebar-label">PEKERJAAN</li>
-                <li><a href="#">Jadwal Saya</a></li>
-                <li><a href="#">Rekam Medis Pasien</a></li>
+                <li><a href="#">Temu Dokter</a></li>
+                <li><a href="#">Rekam Medis</a></li>
 
             @elseif (session('user_role') == 3)
             <li class="sidebar-label">DASHBOARD</li>
