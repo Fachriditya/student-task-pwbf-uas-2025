@@ -41,6 +41,10 @@
                 <li class="sidebar-label">DATA ADMINISTRASI</li>
                 <li><a href="{{ route('admin.user.index') }}">Data User</a></li>
                 <li><a href="{{ route('admin.role.index') }}">Data Role</a></li>
+
+                <li class="sidebar-label">DATA PEGAWAI</li>
+                <li><a href="{{ route('admin.dokter.index') }}">Data Dokter</a></li>
+                <li><a href="{{ route('admin.perawat.index') }}">Data Perawat</a></li>
                 
                 <li class="sidebar-label">DATA MASTER</li>
                 <li><a href="{{ route('admin.jenis-hewan.index') }}">Data Jenis Hewan</a></li>

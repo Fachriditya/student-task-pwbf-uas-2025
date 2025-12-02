@@ -12,6 +12,8 @@ use App\Http\Controllers\Admin\TindakanTerapiController;
 use App\Http\Controllers\Admin\PetController;
 use App\Http\Controllers\Admin\RoleController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\DokterController as AdminDokterController;
+use App\Http\Controllers\Admin\PerawatController as AdminPerawatController;
 use App\Http\Controllers\Admin\PemilikController;
 use App\Http\Controllers\Admin\TemuDokterController as AdminTemuDokterController;
 use App\Http\Controllers\Admin\RekamMedisController as AdminRekamMedis;
@@ -57,6 +59,20 @@ Route::group(['prefix' => 'admin', 'middleware' => 'isAdmin'], function () {
     Route::get('/role/{id}/edit', [RoleController::class, 'edit'])->name('admin.role.edit');
     Route::put('/role/{id}', [RoleController::class, 'update'])->name('admin.role.update');
     Route::delete('/role/{id}', [RoleController::class, 'destroy'])->name('admin.role.destroy');
+
+    Route::get('/dokter', [AdminDokterController::class, 'index'])->name('admin.dokter.index');
+    Route::get('/dokter/create', [AdminDokterController::class, 'create'])->name('admin.dokter.create');
+    Route::post('/dokter', [AdminDokterController::class, 'store'])->name('admin.dokter.store');
+    Route::get('/dokter/{id}/edit', [AdminDokterController::class, 'edit'])->name('admin.dokter.edit');
+    Route::put('/dokter/{id}', [AdminDokterController::class, 'update'])->name('admin.dokter.update');
+    Route::delete('/dokter/{id}', [AdminDokterController::class, 'destroy'])->name('admin.dokter.destroy');
+
+    Route::get('/perawat', [AdminPerawatController::class, 'index'])->name('admin.perawat.index');
+    Route::get('/perawat/create', [AdminPerawatController::class, 'create'])->name('admin.perawat.create');
+    Route::post('/perawat', [AdminPerawatController::class, 'store'])->name('admin.perawat.store');
+    Route::get('/perawat/{id}/edit', [AdminPerawatController::class, 'edit'])->name('admin.perawat.edit');
+    Route::put('/perawat/{id}', [AdminPerawatController::class, 'update'])->name('admin.perawat.update');
+    Route::delete('/perawat/{id}', [AdminPerawatController::class, 'destroy'])->name('admin.perawat.destroy');
     
     Route::get('/jenis-hewan', [JenisHewanController::class, 'index'])->name('admin.jenis-hewan.index');
     Route::get('/jenis-hewan/create', [JenisHewanController::class, 'create'])->name('admin.jenis-hewan.create');
