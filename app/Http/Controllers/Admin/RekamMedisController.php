@@ -16,9 +16,8 @@ class RekamMedisController extends Controller
     public function index()
     {
         $rekamMedis = RekamMedis::with(['reservasi.pet.pemilik.user', 'dokter.user'])
-                        ->orderBy('created_at', 'desc')
-                        ->get();
-
+                                ->orderBy('created_at', 'desc')
+                                ->get();
         return view('admin.rekam-medis.index', compact('rekamMedis'));
     }
 
@@ -31,13 +30,17 @@ class RekamMedisController extends Controller
             'dokter.user',
             'details.tindakan'
         ])->findOrFail($id);
-
+        
         return view('admin.rekam-medis.show', compact('rekamMedis'));
     }
 
     public function create()
     {
-        $reservasi = TemuDokter::with(['pet.pemilik.user'])->orderBy('waktu_daftar', 'desc')->get();
+        $reservasi = TemuDokter::with(['pet.pemilik.user'])
+                                ->where('status', 'P') 
+                                ->orderBy('waktu_daftar', 'desc')
+                                ->get();
+
         $dokter = RoleUser::with('user')->where('idrole', 2)->get();
         $tindakan = TindakanTerapi::with('kategori')->get();
 
@@ -52,8 +55,8 @@ class RekamMedisController extends Controller
             'anamnesa'           => 'required|string',
             'temuan_klinis'      => 'required|string',
             'diagnosa'           => 'required|string',
-            'tindakan'           => 'nullable|array',
-            'tindakan.*'         => 'exists:kode_tindakan_terapi,idkode_tindakan_terapi',
+            'tindakan_id'        => 'nullable|array',
+            'detail_tindakan'    => 'nullable|string'
         ]);
 
         try {
@@ -65,30 +68,34 @@ class RekamMedisController extends Controller
                 'anamnesa'           => $request->anamnesa,
                 'temuan_klinis'      => $request->temuan_klinis,
                 'diagnosa'           => $request->diagnosa,
+                'tanggal_periksa'    => now(),
             ]);
 
-            if ($request->has('tindakan')) {
-                foreach ($request->tindakan as $idTindakan) {
+            if ($request->has('tindakan_id')) {
+                $singleDetail = $request->detail_tindakan ?: '-';
+
+                foreach ($request->tindakan_id as $idTindakan) {
                     DetailRekamMedis::create([
                         'idrekam_medis'          => $rekamMedis->idrekam_medis,
                         'idkode_tindakan_terapi' => $idTindakan,
-                        'detail'                 => 'Input by Admin',
+                        'detail'                 => $singleDetail
                     ]);
                 }
             }
 
             $res = TemuDokter::find($request->idreservasi_dokter);
-            $res->status = 'Selesai';
-            $res->save();
+            if ($res) {
+                $res->status = 'S'; 
+                $res->save();
+            }
 
             DB::commit();
-
             return redirect()->route('admin.rekam-medis.index')
-                             ->with('success', 'Rekam medis berhasil ditambahkan oleh Admin.');
+                             ->with('success', 'Rekam Medis berhasil disimpan.');
 
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->with('error', 'Gagal menyimpan: ' . $e->getMessage())->withInput();
+            return back()->with('error', 'Error: ' . $e->getMessage())->withInput();
         }
     }
 
@@ -98,24 +105,24 @@ class RekamMedisController extends Controller
         $tindakan = TindakanTerapi::with('kategori')->get();
         $selectedTindakan = $rekamMedis->details->pluck('idkode_tindakan_terapi')->toArray();
         $dokter = RoleUser::with('user')->where('idrole', 2)->get();
+        $existingDetail = $rekamMedis->details->first()->detail ?? '';
 
-        return view('admin.rekam-medis.edit', compact('rekamMedis', 'tindakan', 'selectedTindakan', 'dokter'));
+        return view('admin.rekam-medis.edit', compact('rekamMedis', 'tindakan', 'selectedTindakan', 'dokter', 'existingDetail'));
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
-            'anamnesa'      => 'required|string',
-            'temuan_klinis' => 'required|string',
-            'diagnosa'      => 'required|string',
-            'tindakan'      => 'nullable|array',
-            'tindakan.*'    => 'exists:kode_tindakan_terapi,idkode_tindakan_terapi',
+            'anamnesa'        => 'required',
+            'temuan_klinis'   => 'required',
+            'diagnosa'        => 'required',
+            'tindakan_id'     => 'nullable|array',
+            'detail_tindakan' => 'nullable|string'
         ]);
 
         try {
             DB::beginTransaction();
             $rekamMedis = RekamMedis::findOrFail($id);
-
             $rekamMedis->update([
                 'anamnesa'      => $request->anamnesa,
                 'temuan_klinis' => $request->temuan_klinis,
@@ -124,19 +131,21 @@ class RekamMedisController extends Controller
 
             DetailRekamMedis::where('idrekam_medis', $id)->delete();
 
-            if ($request->has('tindakan')) {
-                foreach ($request->tindakan as $idTindakan) {
+            if ($request->has('tindakan_id')) {
+                $singleDetail = $request->detail_tindakan ?: '-';
+
+                foreach ($request->tindakan_id as $idTindakan) {
                     DetailRekamMedis::create([
                         'idrekam_medis'          => $id,
                         'idkode_tindakan_terapi' => $idTindakan,
-                        'detail'                 => 'Updated by Admin',
+                        'detail'                 => $singleDetail
                     ]);
                 }
             }
 
             DB::commit();
             return redirect()->route('admin.rekam-medis.index')
-                             ->with('success', 'Data rekam medis berhasil diperbarui Admin.');
+                             ->with('success', 'Data berhasil diperbarui.');
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -147,14 +156,25 @@ class RekamMedisController extends Controller
     public function destroy($id)
     {
         try {
+            DB::beginTransaction();
+
             $data = RekamMedis::findOrFail($id);
-            $data->details()->delete();
+            $idReservasi = $data->idreservasi_dokter;
+
+            $data->details()->delete(); 
             $data->delete();
 
+            $reservasi = TemuDokter::find($idReservasi);
+            if ($reservasi) {
+                $reservasi->update(['status' => 'P']);
+            }
+
+            DB::commit();
             return redirect()->route('admin.rekam-medis.index')
-                             ->with('success', 'Data rekam medis berhasil dihapus.');
+                             ->with('success', 'Data rekam medis dihapus.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal menghapus data: ' . $e->getMessage());
+            DB::rollBack();
+            return back()->with('error', 'Gagal hapus: ' . $e->getMessage());
         }
     }
 }

@@ -11,7 +11,6 @@
 
             <div class="row">
                 <div class="col-md-6">
-                    
                     <div class="mb-3">
                         <label for="idreservasi_dokter" class="form-label">Pilih Pasien / Reservasi:</label>
                         <select name="idreservasi_dokter" id="idreservasi_dokter" class="form-control" required>
@@ -23,12 +22,7 @@
                                 </option>
                             @endforeach
                         </select>
-                        
-                        @error('idreservasi_dokter')
-                            <div style="color: red; font-size: 0.9em; margin-top: 5px;">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        @error('idreservasi_dokter') <div class="text-danger small">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="mb-3">
@@ -41,75 +35,56 @@
                                 </option>
                             @endforeach
                         </select>
-
-                        @error('dokter_pemeriksa')
-                            <div style="color: red; font-size: 0.9em; margin-top: 5px;">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        @error('dokter_pemeriksa') <div class="text-danger small">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="mb-3">
                         <label for="anamnesa" class="form-label">Anamnesa (Keluhan):</label>
                         <textarea name="anamnesa" id="anamnesa" class="form-control" rows="3" required>{{ old('anamnesa') }}</textarea>
-                        
-                        @error('anamnesa')
-                            <div style="color: red; font-size: 0.9em; margin-top: 5px;">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        @error('anamnesa') <div class="text-danger small">{{ $message }}</div> @enderror
                     </div>
-
                 </div>
 
                 <div class="col-md-6">
-
                     <div class="mb-3">
                         <label for="temuan_klinis" class="form-label">Temuan Klinis:</label>
                         <textarea name="temuan_klinis" id="temuan_klinis" class="form-control" rows="2" required>{{ old('temuan_klinis') }}</textarea>
-                        
-                        @error('temuan_klinis')
-                            <div style="color: red; font-size: 0.9em; margin-top: 5px;">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        @error('temuan_klinis') <div class="text-danger small">{{ $message }}</div> @enderror
                     </div>
 
                     <div class="mb-3">
                         <label for="diagnosa" class="form-label">Diagnosa Utama:</label>
                         <textarea name="diagnosa" id="diagnosa" class="form-control" rows="2" required>{{ old('diagnosa') }}</textarea>
-                        
-                        @error('diagnosa')
-                            <div style="color: red; font-size: 0.9em; margin-top: 5px;">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        @error('diagnosa') <div class="text-danger small">{{ $message }}</div> @enderror
                     </div>
 
+                    <hr>
+
                     <div class="mb-3">
-                        <label class="form-label">Pilih Tindakan / Obat:</label>
-                        <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ced4da; padding: 10px; border-radius: 4px;">
+                        <label class="form-label fw-bold">Pilih Tindakan / Obat:</label>
+                        <div style="max-height: 200px; overflow-y: auto; border: 1px solid #ced4da; padding: 10px; border-radius: 4px; background: #fff;">
                             @foreach($tindakan as $item)
                                 <div class="form-check">
-                                    <input class="form-check-input" type="checkbox" name="tindakan[]" value="{{ $item->idkode_tindakan_terapi }}" id="tindakan_{{ $item->idkode_tindakan_terapi }}">
+                                    <input class="form-check-input" type="checkbox" name="tindakan_id[]" value="{{ $item->idkode_tindakan_terapi }}" id="tindakan_{{ $item->idkode_tindakan_terapi }}">
                                     <label class="form-check-label" for="tindakan_{{ $item->idkode_tindakan_terapi }}">
                                         {{ $item->deskripsi_tindakan_terapi }} 
-                                        <small style="color: #888;">({{ $item->kategori->nama_kategori }})</small>
+                                        <small class="text-muted">({{ $item->kategori->nama_kategori }})</small>
                                     </label>
                                 </div>
                             @endforeach
                         </div>
-                        @error('tindakan')
-                            <div style="color: red; font-size: 0.9em; margin-top: 5px;">
-                                {{ $message }}
-                            </div>
-                        @enderror
+                        @error('tindakan_id') <div class="text-danger small mt-1">Pilih minimal satu tindakan!</div> @enderror
                     </div>
 
+                    <div class="mb-3">
+                        <label for="detail_tindakan" class="form-label">Detail Tindakan / Catatan Tambahan:</label>
+                        <textarea name="detail_tindakan" id="detail_tindakan" class="form-control" rows="2" placeholder="Contoh: Diberikan dosis rendah untuk semua obat..."></textarea>
+                        <small class="text-muted">*Catatan ini akan disimpan untuk tindakan yang dipilih di atas.</small>
+                    </div>
                 </div>
             </div>
 
-            <div class="mt-3">
+            <div class="mt-4">
                 <button type="submit" class="btn btn-primary">Simpan Data</button>
                 <a href="{{ route('admin.rekam-medis.index') }}" class="btn btn-default">Batal</a>
             </div>

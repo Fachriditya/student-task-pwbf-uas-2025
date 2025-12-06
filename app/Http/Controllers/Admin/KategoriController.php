@@ -10,7 +10,7 @@ class KategoriController extends Controller
 {
     public function index()
     {
-        $kategori = Kategori::orderBy('nama_kategori', 'asc')->get();
+        $kategori = Kategori::orderBy('idkategori', 'asc')->get();
         return view('admin.kategori.index', compact('kategori'));
     }
 

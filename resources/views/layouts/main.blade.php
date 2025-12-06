@@ -38,27 +38,28 @@
                 <li class="sidebar-label">DASHBOARD</li>
                 <li><a href="{{ route('admin.dashboard.index') }}">Dashboard</a></li>
                 
-                <li class="sidebar-label">DATA ADMINISTRASI</li>
+                <li class="sidebar-label">DATA USER & ROLE</li>
                 <li><a href="{{ route('admin.user.index') }}">Data User</a></li>
                 <li><a href="{{ route('admin.role.index') }}">Data Role</a></li>
 
                 <li class="sidebar-label">DATA PEGAWAI</li>
                 <li><a href="{{ route('admin.dokter.index') }}">Data Dokter</a></li>
                 <li><a href="{{ route('admin.perawat.index') }}">Data Perawat</a></li>
+
+                <li class="sidebar-label">DATA PASIEN</li>
+                <li><a href="{{ route('admin.pemilik.index') }}">Data Pemilik</a></li>
+                <li><a href="{{ route('admin.pet.index') }}">Data Pet</a></li>
                 
                 <li class="sidebar-label">DATA MASTER</li>
                 <li><a href="{{ route('admin.jenis-hewan.index') }}">Data Jenis Hewan</a></li>
                 <li><a href="{{ route('admin.ras-hewan.index') }}">Data Ras Hewan</a></li>
-                <li><a href="{{ route('admin.pemilik.index') }}">Data Pemilik</a></li>
-                <li><a href="{{ route('admin.pet.index') }}">Data Pet</a></li>
                 <li><a href="{{ route('admin.kategori.index') }}">Data Kategori</a></li>
                 <li><a href="{{ route('admin.kategori-klinis.index') }}">Data Kategori Klinis</a></li>
                 <li><a href="{{ route('admin.tindakan-terapi.index') }}">Data Tindakan Terapi</a></li>
 
                 <li class="sidebar-label">DATA TRANSAKSI</li>
-                <li><a href="{{ route('admin.temu-dokter.index') }}">Jadwal Temu Dokter</a></li>
+                <li><a href="{{ route('admin.temu-dokter.index') }}">Data Temu Dokter</a></li>
                 <li><a href="{{ route('admin.rekam-medis.index') }}">Data Rekam Medis</a></li>
-                <li><a href="{{ route('admin.detail-rekam-medis.index') }}">Detail Rekam Medis</a></li>
 
             @elseif (session('user_role') == 4)
                 <li class="sidebar-label">DASHBOARD</li>
@@ -75,10 +76,12 @@
             @elseif (session('user_role') == 2)
             <li class="sidebar-label">DASHBOARD</li>
                 <li><a href="{{ route('dokter.dashboard.index') }}">Dashboard</a></li>
+                <li><a href="{{ route('dokter.profil.index') }}">Profil</a></li>
                 
                 <li class="sidebar-label">PEKERJAAN</li>
-                <li><a href="#">Temu Dokter</a></li>
-                <li><a href="#">Rekam Medis</a></li>
+                <li><a href="{{ route('dokter.temu-dokter.index') }}">Temu Dokter</a></li>
+                <li><a href="{{ route('dokter.rekam-medis.index') }}">Rekam Medis</a></li>
+                <li><a href="{{ route('dokter.pet.index') }}">Data Pasien</a></li>
 
             @elseif (session('user_role') == 3)
             <li class="sidebar-label">DASHBOARD</li>

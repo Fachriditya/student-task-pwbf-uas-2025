@@ -9,28 +9,28 @@ class TemuDokter extends Model
     protected $table = 'temu_dokter';
     protected $primaryKey = 'idreservasi_dokter';
     
-    // Sesuaikan dengan kolom di database
     protected $fillable = [
         'no_urut',
         'waktu_daftar',
-        'status', // Contoh: 'Menunggu', 'Diperiksa', 'Selesai'
+        'status', 
         'idpet',
-        'idrole_user', // ID Dokter yang dituju
+        'idrole_user', 
     ];
 
-    public $timestamps = false; // Di SQL dump kamu pakai TIMESTAMP DEFAULT CURRENT_TIMESTAMP, bukan created_at Laravel
+    public $timestamps = false; 
 
-    // --- RELASI ---
-
-    // Relasi ke Pet (Hewan Pasien)
     public function pet()
     {
         return $this->belongsTo(Pet::class, 'idpet', 'idpet');
     }
 
-    // Relasi ke Dokter (RoleUser)
     public function dokter()
     {
         return $this->belongsTo(RoleUser::class, 'idrole_user', 'idrole_user');
+    }
+
+    public function rekamMedis()
+    {
+        return $this->hasOne(RekamMedis::class, 'idreservasi_dokter', 'idreservasi_dokter');
     }
 }

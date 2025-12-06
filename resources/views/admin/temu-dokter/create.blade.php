@@ -6,6 +6,12 @@
         <h1>Tambah Reservasi Baru</h1>
         <p>Silakan input data reservasi pasien secara manual.</p>
 
+        @if (session('error'))
+            <div class="alert alert-error mb-3">
+                <strong>Gagal!</strong> {{ session('error') }}
+            </div>
+        @endif
+
         <form action="{{ route('admin.temu-dokter.store') }}" method="POST">
             @csrf
             

@@ -6,22 +6,20 @@ use Illuminate\Database\Eloquent\Model;
 
 class Dokter extends Model
 {
-    // Nama tabel di database
     protected $table = 'dokter';
     
-    // Primary Key
     protected $primaryKey = 'id_dokter';
+
+    public $timestamps = false;
     
-    // Kolom yang boleh diisi
     protected $fillable = [
         'alamat',
         'no_hp',
-        'bidang_dokter', // Spesialis
+        'bidang_dokter',
         'jenis_kelamin',
-        'id_user'        // Foreign Key ke tabel user
+        'id_user'
     ];
 
-    // Relasi ke User (Setiap data profil dokter milik satu user)
     public function user()
     {
         return $this->belongsTo(User::class, 'id_user', 'iduser');

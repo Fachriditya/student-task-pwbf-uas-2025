@@ -4,109 +4,118 @@
 @section('content')
 <div class="content-box">
     
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 pb-3 border-bottom">
         <div>
-            <h1 class="page-title">Detail Rekam Medis</h1>
-            <p class="mb-0">Informasi lengkap riwayat pemeriksaan dan tindakan medis.</p>
+            <h1 class="page-title mb-1" style="font-size: 1.5rem; border: none;"><strong> Detail Rekam Medis </strong></h1>
+            <p class="text-muted mb-0">
+                No. ID: <b>#{{ $rekamMedis->idrekam_medis }}</b> &bull; 
+                Tanggal: {{ \Carbon\Carbon::parse($rekamMedis->created_at)->translatedFormat('d F Y H:i') }}
+            </p>
         </div>
-        <a href="{{ route('admin.rekam-medis.index') }}" class="btn btn-default">Kembali</a>
+        <a href="{{ route('admin.rekam-medis.index') }}" class="btn btn-default">
+            <i class="fas fa-arrow-left"></i> Kembali
+        </a>
     </div>
 
+    <br>
+
     <div class="row">
-        <div class="col-md-6 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-light">
-                    <h6 class="font-weight-bold mb-0" style="color: #4e73df;">Informasi Pasien & Dokter</h6>
+        <div class="col-lg-5 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white font-weight-bold text-primary border-bottom">
+                    <i class="fas fa-user-injured mr-2"></i><b> Data Pasien & Dokter </b>
                 </div>
-                <div class="card-body">
-                    <table class="table table-borderless table-sm mb-0">
+                <br>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0">
                         <tr>
-                            <td class="text-muted" width="35%">No. Reservasi</td>
-                            <td class="font-weight-bold">#{{ $rekamMedis->reservasi->no_urut ?? '-' }}</td>
+                            <td width="40%" class="text-muted pl-4">No. Reservasi</td>
+                            <td class="font-weight-bold">: #{{ $rekamMedis->reservasi->no_urut ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Tanggal Periksa</td>
-                            <td class="font-weight-bold">{{ \Carbon\Carbon::parse($rekamMedis->created_at)->translatedFormat('d F Y, H:i') }}</td>
+                            <td class="text-muted pl-4">Nama Hewan</td>
+                            <td class="font-weight-bold" style="font-size: 1.1em;">
+                                : {{ $rekamMedis->reservasi->pet->nama }}
+                            </td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Nama Pasien</td>
-                            <td class="font-weight-bold">{{ $rekamMedis->reservasi->pet->nama }}</td>
-                        </tr>
-                        <tr>
-                            <td class="text-muted">Jenis / Ras</td>
+                            <td class="text-muted pl-4">Jenis / Ras</td>
                             <td>
-                                {{ $rekamMedis->reservasi->pet->jenisHewan->nama_jenis_hewan ?? '-' }} 
+                                : {{ $rekamMedis->reservasi->pet->jenisHewan->nama_jenis_hewan ?? '-' }} 
                                 <span class="text-muted">({{ $rekamMedis->reservasi->pet->rasHewan->nama_ras ?? '-' }})</span>
                             </td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Pemilik</td>
-                            <td>{{ $rekamMedis->reservasi->pet->pemilik->user->nama ?? '-' }}</td>
+                            <td class="text-muted pl-4">Pemilik</td>
+                            <td>: {{ $rekamMedis->reservasi->pet->pemilik->user->nama ?? '-' }}</td>
                         </tr>
                         <tr>
-                            <td class="text-muted">Dokter Pemeriksa</td>
-                            <td class="font-weight-bold text-primary">{{ $rekamMedis->dokter->user->nama ?? '-' }}</td>
+                            <td class="text-muted pl-4">Dokter Pemeriksa</td>
+                            <td class="text-primary font-weight-bold">
+                                : {{ $rekamMedis->dokter->user->nama ?? '-' }}
+                            </td>
                         </tr>
                     </table>
                 </div>
             </div>
         </div>
 
-        <div class="col-md-6 mb-4">
-            <div class="card shadow-sm h-100">
-                <div class="card-header bg-light">
-                    <h6 class="font-weight-bold mb-0" style="color: #4e73df;">Hasil Pemeriksaan</h6>
+        <br>
+
+        <div class="col-lg-7 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-white font-weight-bold text-success border-bottom">
+                    <i class="fas fa-stethoscope mr-2"></i><b> Hasil Pemeriksaan </b>
                 </div>
                 <div class="card-body">
+                    
+                <br>
                     <div class="mb-3">
-                        <label class="small text-muted font-weight-bold text-uppercase">Anamnesa (Keluhan)</label>
-                        <div class="p-2 bg-light rounded border">
-                            {{ $rekamMedis->anamnesa }}
-                        </div>
+                        <label class="form-label text-muted small text-uppercase">Anamnesa (Keluhan)</label>
+                        <textarea class="form-control" rows="3" readonly style="background-color: #f8fafc; resize: none;">{{ $rekamMedis->anamnesa }}</textarea>
                     </div>
+
                     <div class="mb-3">
-                        <label class="small text-muted font-weight-bold text-uppercase">Temuan Klinis</label>
-                        <div class="p-2 bg-light rounded border">
-                            {{ $rekamMedis->temuan_klinis }}
-                        </div>
+                        <label class="form-label text-muted small text-uppercase">Temuan Klinis</label>
+                        <textarea class="form-control" rows="3" readonly style="background-color: #f8fafc; resize: none;">{{ $rekamMedis->temuan_klinis }}</textarea>
                     </div>
-                    <div>
-                        <label class="small text-muted font-weight-bold text-uppercase">Diagnosa Utama</label>
-                        <div class="p-2 bg-light rounded border border-left-primary" style="border-left: 4px solid #4e73df !important;">
-                            <strong style="color: #333;">{{ $rekamMedis->diagnosa }}</strong>
-                        </div>
+
+                    <div class="mb-0">
+                        <label class="form-label text-primary font-weight-bold small text-uppercase">Diagnosa Utama</label>
+                        <input type="text" class="form-control font-weight-bold text-primary" value="{{ $rekamMedis->diagnosa }}" readonly style="background-color: #f8fafc; font-size: 1.1em;">
                     </div>
+
                 </div>
             </div>
         </div>
     </div>
 
-    <div class="mt-4">
-        <h5 class="font-weight-bold mb-3">Daftar Tindakan & Terapi (Obat)</h5>
+    <br>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-white font-weight-bold text-info border-bottom">
+            <i class="fas fa-pills mr-2"></i> <b>Tindakan & Resep Obat</b>
+        </div>
         
-        <div class="table-responsive">
-            <table class="table table-bordered table-striped">
-                <thead class="thead-light">
+        <div class="card-body">
+            <table class="data-table">
+                <thead>
                     <tr>
-                        <th width="5%" class="text-center">No</th>
-                        <th width="15%">Kode Tindakan</th>
-                        <th>Nama Tindakan / Terapi</th>
-                        <th>Kategori</th>
-                        <th>Catatan</th>
+                        <th class="text-center" style="width: 5%;">No</th>
+                        <th class="text-center" style="width: 15%;">Kode</th>
+                        <th style="width: 30%;">Nama Tindakan / Obat</th>
+                        <th style="width: 20%;">Kategori</th>
+                        <th style="width: 30%;">Catatan Tambahan</th>
                     </tr>
                 </thead>
                 <tbody>
                     @forelse($rekamMedis->details as $detail)
                         <tr>
                             <td class="text-center">{{ $loop->iteration }}</td>
-                            <td><code>{{ $detail->tindakan->kode ?? '-' }}</code></td>
+                            <td class="text-center font-weight-bold">{{ $detail->tindakan->kode ?? '-' }}</td>
+                            <td>{{ $detail->tindakan->deskripsi_tindakan_terapi ?? '-' }}</td>
                             <td>
-                                <strong>{{ $detail->tindakan->deskripsi_tindakan_terapi ?? '-' }}</strong>
-                            </td>
-                            <td>
-                                <span class="badge badge-secondary">
-                                    {{ $detail->tindakan->kategori->nama_kategori ?? '-' }}
-                                </span>
+                                {{ $detail->tindakan->kategori->nama_kategori ?? '-' }}
                             </td>
                             <td class="text-muted font-italic">
                                 {{ $detail->detail ?? '-' }}
@@ -115,12 +124,20 @@
                     @empty
                         <tr>
                             <td colspan="5" class="text-center py-4 text-muted">
-                                <em>Tidak ada tindakan atau obat yang tercatat untuk pasien ini.</em>
+                                Tidak ada data tindakan atau obat.
                             </td>
                         </tr>
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        <br>
+        
+        <div class="card-footer bg-white text-center py-3">
+            <button class="btn btn-primary btn-sm" onclick="window.print()">
+                <i class="fas fa-print mr-1"></i> Cetak Halaman
+            </button>
         </div>
     </div>
 

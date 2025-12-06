@@ -1,5 +1,5 @@
 @extends('layouts.main')
-@section('title', 'Data Dokter')
+@section('title', 'Manajemen Data Dokter')
 
 @section('content')
 
@@ -9,15 +9,10 @@
         <p>Manajemen data profil untuk user dengan peran Dokter.</p>
 
         @if (session('success'))
-            <div class="alert alert-success">
-                {{ session('success') }}
-            </div>
+            <div class="alert alert-success">{{ session('success') }}</div>
         @endif
-
         @if (session('error'))
-            <div class="alert alert-error">
-                {{ session('error') }}
-            </div>
+            <div class="alert alert-error">{{ session('error') }}</div>
         @endif
 
         <div class="mb-3">
@@ -27,36 +22,42 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th class="text-center" style="width: 5%;">ID</th>
                     <th>Nama Dokter</th>
                     <th>Alamat</th>
                     <th>No. HP</th>
                     <th>Bidang</th>
-                    <th>Jenis Kelamin</th>
-                    <th class="text-right">Aksi</th>
+                    <th class="text-center">Jenis Kelamin</th>
+                    <th class="text-left" style="width: 15%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($dokterUsers as $roleUser)
                     <tr>
-                        <td>{{ $roleUser->user->dokter->id_dokter ?? '-' }}</td>
-                        
+                        <td class="text-center">{{ $roleUser->user->dokter->id_dokter ?? '-' }}</td>
                         <td>{{ $roleUser->user->nama }}</td>
                         
-                        <td>{{ Str::limit($roleUser->user->dokter->alamat ?? '-', 30) }}</td>
+                        <td>{{ $roleUser->user->dokter->alamat ?? '-' }}</td>
                         <td>{{ $roleUser->user->dokter->no_hp ?? '-' }}</td>
                         <td>{{ $roleUser->user->dokter->bidang_dokter ?? '-' }}</td>
-                        <td>{{ $roleUser->user->dokter->jenis_kelamin ?? '-' }}</td>
-
-                        <td class="text-right">
+                        
+                        <td class="text-center">
+                            @if(optional($roleUser->user->dokter)->jenis_kelamin == 'L')
+                                Laki-laki
+                            @elseif(optional($roleUser->user->dokter)->jenis_kelamin == 'P')
+                                Perempuan
+                            @else
+                                -
+                            @endif
+                        
+                        <td class="text-left">
                             <div class="action-buttons">
                                 <a href="{{ route('admin.dokter.edit', $roleUser->idrole_user) }}" class="btn btn-blue">Edit</a>
-
+                                
                                 <form action="{{ route('admin.dokter.destroy', $roleUser->idrole_user) }}" 
                                       method="POST" 
-                                      class="form-delete"
-                                      style="display:inline-block;"
-                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus profil dokter ini?');">
+                                      onsubmit="return confirm('Apakah Anda yakin ingin menghapus profil dokter ini?');"
+                                      class="form-delete">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-red">Hapus</button>
@@ -66,12 +67,11 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center">Data masih kosong.</td>
+                        <td colspan="7" class="text-center">Data dokter belum tersedia.</td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
-
+    
     </div>
-
 @endsection

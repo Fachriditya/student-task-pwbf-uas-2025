@@ -22,7 +22,10 @@ use App\Http\Controllers\Perawat\DashboardPerawatController;
 use App\Http\Controllers\Dokter\DashboardDokterController;
 use App\Http\Controllers\Pemilik\DashboardPemilikController;
 use App\Http\Controllers\Dokter\RekamMedisController as DokterRekamMedis;
-use App\Http\Controllers\Admin\DetailRekamMedisController as AdminDetailRekamMedisController;
+
+use App\Http\Controllers\Dokter\DokterController as DokterDokterController;
+use App\Http\Controllers\Dokter\TemuDokterController as DokterTemuDokterController;
+use App\Http\Controllers\Dokter\PetController as DokterPetController;
 
 Route::get('/', [SiteController::class, 'index'])->name('site.home');
 
@@ -137,12 +140,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'isAdmin'], function () {
     Route::get('/rekam-medis/{id}/edit', [AdminRekamMedis::class, 'edit'])->name('admin.rekam-medis.edit');
     Route::put('/rekam-medis/{id}', [AdminRekamMedis::class, 'update'])->name('admin.rekam-medis.update');
     Route::delete('/rekam-medis/{id}', [AdminRekamMedis::class, 'destroy'])->name('admin.rekam-medis.destroy');
-
-    Route::get('/detail-rekam-medis', [AdminDetailRekamMedisController::class, 'index'])->name('admin.detail-rekam-medis.index');
-    Route::get('/detail-rekam-medis/create', [AdminDetailRekamMedisController::class, 'create'])->name('admin.detail-rekam-medis.create');
-    Route::post('/detail-rekam-medis', [AdminDetailRekamMedisController::class, 'store'])->name('admin.detail-rekam-medis.store');
-    Route::get('/detail-rekam-medis/{id}/edit', [AdminDetailRekamMedisController::class, 'edit'])->name('admin.detail-rekam-medis.edit');
-    Route::put('/detail-rekam-medis/{id}', [AdminDetailRekamMedisController::class, 'update'])->name('admin.detail-rekam-medis.update');
+    
 });
 
 Route::middleware(['isResepsionis'])
@@ -163,9 +161,21 @@ Route::middleware(['isDokter'])
     ->prefix('dokter') 
     ->group(function () {
     
-    Route::get('/dashboard', [DashboardDokterController::class, 'index'])->name('dokter.dashboard');
+    Route::get('/dashboard', [DashboardDokterController::class, 'index'])->name('dokter.dashboard.index');
+
+    Route::get('/profil', [DokterDokterController::class, 'index'])->name('dokter.profil.index');
+    Route::get('/profil/edit', [DokterDokterController::class, 'edit'])->name('dokter.profil.edit'); // Tambah ini
+    Route::put('/profil', [DokterDokterController::class, 'update'])->name('dokter.profil.update');
+
+    Route::get('/temu-dokter', [DokterTemuDokterController::class, 'index'])->name('dokter.temu-dokter.index');
 
     Route::get('/rekam-medis', [DokterRekamMedis::class, 'index'])->name('dokter.rekam-medis.index');
-    Route::get('/rekam-medis/{id}/create', [DokterRekamMedis::class, 'create'])->name('dokter.rekam-medis.create');
+    Route::get('/rekam-medis/create', [DokterRekamMedis::class, 'create'])->name('dokter.rekam-medis.create');
     Route::post('/rekam-medis', [DokterRekamMedis::class, 'store'])->name('dokter.rekam-medis.store');
+    Route::get('/rekam-medis/{id}', [DokterRekamMedis::class, 'show'])->name('dokter.rekam-medis.show');
+    Route::get('/rekam-medis/{id}/edit', [DokterRekamMedis::class, 'edit'])->name('dokter.rekam-medis.edit');
+    Route::put('/rekam-medis/{id}', [DOkterRekamMedis::class, 'update'])->name('dokter.rekam-medis.update');
+    Route::delete('/rekam-medis/{id}', [DokterRekamMedis::class, 'destroy'])->name('dokter.rekam-medis.destroy');
+
+    Route::get('/pet', [DokterPetController::class, 'index'])->name('dokter.pet.index');
 });

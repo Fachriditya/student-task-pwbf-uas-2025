@@ -5,7 +5,7 @@
 
     <div class="content-box">
 
-        <h1 class="page-title">Daftar User</h1>
+        <h1 class="page-title">Manajemen Data User</h1>
         <p>Berikut adalah daftar user yang terdaftar di sistem.</p>
 
         @if (session('success'))
@@ -21,25 +21,28 @@
         @endif
 
         <div class="mb-3">
-            <a href="{{ route('admin.user.create') }}" class="btn btn-primary">Tambah User</a>
+            <a href="{{ route('admin.user.create') }}" class="btn btn-primary">Tambah User Baru</a>
         </div>
 
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th class="text-center" style="width: 5%;">ID</th>
+                    
                     <th>Nama</th>
                     <th>Email</th>
-                    <th class="text-right">Aksi</th>
+                    
+                    <th class="text-left" style="width: 20%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($users as $user)
                     <tr>
-                        <td>{{ $user->iduser }}</td>
+                        <td class="text-center">{{ $user->iduser }}</td>
                         <td>{{ $user->nama }}</td>
                         <td>{{ $user->email }}</td>
-                        <td class="text-right">
+                        
+                        <td class="text-left">
                             
                             <div class="action-buttons">
                                 <a href="{{ route('admin.user.edit', $user->iduser) }}" class="btn btn-blue">Edit</a>

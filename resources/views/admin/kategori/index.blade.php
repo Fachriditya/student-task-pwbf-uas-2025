@@ -1,10 +1,11 @@
 @extends('layouts.main')
 @section('title', 'Manajemen Data Kategori')
+
 @section('content')
 
     <div class="content-box">
 
-        <h1 class="page-title">Daftar Kategori</h1>
+        <h1 class="page-title">Manajemen Data Kategori</h1>
         
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
@@ -20,24 +21,24 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th class="text-center" style="width: 5%;">ID</th>
                     <th>Nama Kategori</th>
-                    <th class="text-right">Aksi</th>
+                    <th class="text-left" style="width: 15%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($kategori as $item)
                     <tr>
-                        <td>{{ $item->idkategori }}</td>
+                        <td class="text-center">{{ $item->idkategori }}</td>
                         <td>{{ $item->nama_kategori }}</td>
-                        <td class="text-right">
+                        <td class="text-left">
                             <div class="action-buttons">
                                 <a href="{{ route('admin.kategori.edit', $item->idkategori) }}" class="btn btn-blue">Edit</a>
                                 
                                 <form action="{{ route('admin.kategori.destroy', $item->idkategori) }}" 
                                       method="POST" 
-                                      onsubmit="return confirm('Hapus kategori {{ $item->nama_kategori }}?');"
-                                      class="form-delete">
+                                      class="form-delete"
+                                      onsubmit="return confirm('Hapus kategori {{ $item->nama_kategori }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-red">Hapus</button>

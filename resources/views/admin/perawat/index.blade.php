@@ -27,34 +27,35 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th class="text-center" style="width: 5%;">ID</th>
                     <th>Nama Perawat</th>
                     <th>Alamat</th>
                     <th>No. HP</th>
                     <th>Pendidikan</th>
-                    <th>Jenis Kelamin</th>
-                    <th class="text-right">Aksi</th>
+                    <th class="text-center">Jenis Kelamin</th>
+                    <th class="text-left" style="width: 15%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($perawatUsers as $roleUser)
                     <tr>
-                        <td>{{ $roleUser->user->perawat->id_perawat ?? '-' }}</td>
-                        
+                        <td class="text-center">{{ $roleUser->user->perawat->id_perawat ?? '-' }}</td>
                         <td>{{ $roleUser->user->nama }}</td>
-                        
                         <td>{{ Str::limit($roleUser->user->perawat->alamat ?? '-', 30) }}</td>
-                        
                         <td>{{ $roleUser->user->perawat->no_hp ?? '-' }}</td>
-                        
                         <td>{{ $roleUser->user->perawat->pendidikan ?? '-' }}</td>
-                        
-                        <td>{{ $roleUser->user->perawat->jenis_kelamin ?? '-' }}</td>
-
-                        <td class="text-right">
+                        <td class="text-center">
+                            @if(optional($roleUser->user->perawat)->jenis_kelamin == 'L')
+                                Laki-laki
+                            @elseif(optional($roleUser->user->perawat)->jenis_kelamin == 'P')
+                                Perempuan
+                            @else
+                                -
+                            @endif
+                        </td>
+                        <td class="text-left">
                             <div class="action-buttons">
                                 <a href="{{ route('admin.perawat.edit', $roleUser->idrole_user) }}" class="btn btn-blue">Edit</a>
-
                                 <form action="{{ route('admin.perawat.destroy', $roleUser->idrole_user) }}" 
                                       method="POST" 
                                       style="display:inline-block;"

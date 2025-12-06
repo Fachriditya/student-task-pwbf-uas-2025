@@ -4,7 +4,7 @@
 @section('content')
     <div class="content-box">
 
-        <h1>Data Rekam Medis</h1>
+        <h1 class="page-title">Data Rekam Medis</h1>
         <p>Manajemen data riwayat kesehatan seluruh pasien.</p>
 
         <div class="mb-3">
@@ -25,18 +25,23 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th>No</th>
-                    <th>Tanggal Periksa</th>
-                    <th>Pasien (Hewan)</th>
-                    <th>Dokter Pemeriksa</th>
-                    <th>Diagnosa</th>
-                    <th class="text-right">Aksi</th>
+                    <th class="text-center" style="width: 5%;">No</th>
+                    <th style="width: 15%;">Tanggal</th>
+                    <th style="width: 20%;">Pasien (Hewan)</th>
+                    
+                    <!-- Dikurangi dikit biar Diagnosa muat -->
+                    <th style="width: 15%;">Dokter</th> 
+                    
+                    <!-- Dikasih lebar pasti biar header gak wrapping -->
+                    <th style="width: 25%;">Diagnosa</th> 
+                    
+                    <th class="text-left" style="width: 20%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($rekamMedis as $item)
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
                         <td>
                             {{ \Carbon\Carbon::parse($item->created_at)->format('d M Y') }} <br>
                             <small style="color: #888;">{{ \Carbon\Carbon::parse($item->created_at)->format('H:i') }} WIB</small>
@@ -51,18 +56,29 @@
                             {{ $item->dokter->user->nama ?? '-' }}
                         </td>
                         <td>
-                            {{ Str::limit($item->diagnosa, 30) }}
+                            {{ Str::limit($item->diagnosa, 40) }}
                         </td>
-                        <td class="text-right">
-                            <a href="{{ route('admin.rekam-medis.show', $item->idrekam_medis) }}" class="btn btn-default">Detail</a>
-                            <a href="{{ route('admin.rekam-medis.edit', $item->idrekam_medis) }}" class="btn btn-blue">Edit</a>
-                            <form action="{{ route('admin.rekam-medis.destroy', $item->idrekam_medis) }}" method="POST" style="display:inline-block;">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="btn btn-red" onclick="return confirm('Hapus rekam medis ini? Data yang dihapus tidak bisa dikembalikan.')">
-                                    Hapus
-                                </button>
-                            </form>
+                        <td class="text-left">
+                            <div class="action-buttons">
+                                <a href="{{ route('admin.rekam-medis.show', $item->idrekam_medis) }}" class="btn btn-yellow" title="Lihat Detail">
+                                    Detail
+                                </a>
+
+                                <a href="{{ route('admin.rekam-medis.edit', $item->idrekam_medis) }}" class="btn btn-blue" title="Edit Data">
+                                    Edit
+                                </a>
+
+                                <form action="{{ route('admin.rekam-medis.destroy', $item->idrekam_medis) }}" 
+                                      method="POST" 
+                                      class="form-delete"
+                                      onsubmit="return confirm('Hapus rekam medis ini? Data yang dihapus tidak bisa dikembalikan.')">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit" class="btn btn-red" title="Hapus Data">
+                                        Hapus
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 @empty

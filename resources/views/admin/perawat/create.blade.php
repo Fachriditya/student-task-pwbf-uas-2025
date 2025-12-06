@@ -27,8 +27,9 @@
                 <select name="id_user" id="id_user" class="form-control @error('id_user') is-invalid @enderror" required>
                     <option value="">-- Pilih Akun User --</option>
                     @foreach($users as $u)
+                        <!-- FIX DISINI: Menambahkan ->user sebelum ->nama -->
                         <option value="{{ $u->iduser }}" {{ old('id_user') == $u->iduser ? 'selected' : '' }}>
-                            {{ $u->nama }} ({{ $u->email }})
+                            {{ $u->user->nama }} ({{ $u->user->email }})
                         </option>
                     @endforeach
                 </select>

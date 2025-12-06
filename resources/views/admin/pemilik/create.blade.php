@@ -3,7 +3,7 @@
 
 @section('content')
     <div class="content-box">
-        <h1 class="page-title">Tambah Data Pemilik</h1>
+        <h1 class="page-title">Tambah Data Pemilik Baru</h1>
 
         @if ($errors->any())
             <div class="alert alert-error">

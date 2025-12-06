@@ -5,7 +5,7 @@
 
     <div class="content-box">
 
-        <h1 class="page-title">Manajemen Data Role User</h1>
+        <h1 class="page-title">Manajemen Data Role - User</h1>
         <p>Berikut adalah daftar user dan role yang terdaftar di sistem.</p>
 
         @if (session('success'))
@@ -23,8 +23,10 @@
             <thead>
                 <tr>
                     <th>Nama User</th>
+                    
                     <th>Role</th>
-                    <th class="text-right">Aksi</th>
+                    
+                    <th class="text-left" style="width: 20%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -33,14 +35,17 @@
                         <td>{{ $user->nama }}</td>
                         <td>
                             @if($user->roles->isNotEmpty())
-                                <span style="background: #e2e8f0; padding: 2px 8px; border-radius: 4px; font-size: 0.9em;">
-                                    {{ $user->roles->first()->nama_role }}
-                                </span>
+                                @foreach($user->roles as $role)
+                                    <span class="role-badge">
+                                        {{ $role->nama_role }}
+                                    </span>
+                                @endforeach
                             @else
                                 <span style="color: #999; font-style: italic;">Belum punya role</span>
                             @endif
                         </td>
-                        <td class="text-right">
+                        
+                        <td class="text-left">
                             <div class="action-buttons">
                                 <a href="{{ route('admin.role.edit', $user->iduser) }}" class="btn btn-blue">Edit</a>
                                 

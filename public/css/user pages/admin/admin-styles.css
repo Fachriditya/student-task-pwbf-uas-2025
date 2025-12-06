@@ -117,7 +117,7 @@ body, html {
 }
 
 /* =================================
-   Form Elements (Tambahan)
+   Form Elements
    ================================= */
 .form-label {
     font-weight: 600;
@@ -162,6 +162,8 @@ body, html {
     display: block;
 }
 
+/* ... (Bagian atas sama seperti sebelumnya) ... */
+
 /* =================================
    Styling Tabel Data
    ================================= */
@@ -169,14 +171,16 @@ body, html {
     width: 100%;
     border-collapse: collapse;
     margin-top: 20px;
+    table-layout: fixed; /* Lebar kolom konsisten */
 }
 
 .data-table th,
 .data-table td {
     padding: 15px;
     border-bottom: 1px solid #eee;
-    text-align: left;
-    vertical-align: middle; /* Penting biar tombol ada di tengah vertikal */
+    text-align: left; /* Default rata kiri untuk semua sel */
+    vertical-align: middle; 
+    word-wrap: break-word;
 }
 
 .data-table th {
@@ -187,9 +191,14 @@ body, html {
     font-size: 0.85em;
 }
 
-.data-table tbody tr:hover {
-    background-color: #f4f7f6;
-}
+/* =================================
+   Utility Helpers
+   ================================= */
+.text-center { text-align: center; }
+.text-right { text-align: right; }
+.text-left { text-align: left; }
+
+
 
 /* =================================
    Buttons & Utility
@@ -232,8 +241,26 @@ body, html {
     border: 1px solid #ddd;
 }
 
-.text-center { text-align: center; }
-.text-right { text-align: right; }
+/* FIX: Tambahkan garis miring di awal sini */
+/* Tambahkan ini di bagian Buttons */
+
+.btn-yellow {
+    background-color: #f59e0b; /* Warna Kuning Amber/Emas */
+    color: white;
+}
+
+.btn-yellow:hover {
+    background-color: #d97706; /* Kuning lebih gelap saat hover */
+    color: white;
+}
+
+/* Pastikan class ini ada (sudah kita buat sebelumnya) */
+.action-buttons {
+    display: flex;       /* Bikin sejajar ke samping */
+    gap: 5px;            /* Jarak antar tombol */
+    align-items: center; /* Rata tengah secara vertikal */
+    justify-content: flex-start; /* Rata kiri */
+}
 
 /* =================================
    Grid Statistik Dashboard
@@ -276,19 +303,45 @@ body, html {
 @media (max-width: 768px) {
     .stat-grid { grid-template-columns: repeat(2, 1fr); }
     .content { margin-left: 0; }
+    
+    /* Agar tabel bisa di-scroll horizontal di HP */
+    .content-box { overflow-x: auto; }
 }
 
 /* =================================
-   FIX TOMBOL AKSI (WAJIB ADA)
+   TOMBOL AKSI (REVISI - MEPET KIRI)
    ================================= */
-.action-buttons {
-    display: flex; /* Bikin isinya sejajar */
-    justify-content: flex-end; /* Rata kanan */
-    gap: 5px; /* Jarak antar tombol */
-    align-items: center;
-}
 
 .form-delete {
     margin: 0;
     display: inline-block;
 }
+
+/* =================================
+   BADGE ROLE (Baru)
+   ================================= */
+.role-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    margin: 2px;
+    border-radius: 15px; /* Membuat sudut lebih bulat */
+    font-size: 0.85em;
+    font-weight: 600;
+    color: #fff;
+    background-color: #64748b; /* Default warna abu */
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Variasi Warna Badge (Opsional, biar warna-warni otomatis) */
+.role-badge:nth-child(odd) {
+    background-color: #64748b; /* Biru */
+}
+.role-badge:nth-child(even) {
+    background-color: #64748b; /* Hijau */
+}
+
+/* Khusus Pemilik (Bisa kita paksa warna emas kalau mau specifik) */
+.role-badge-pemilik {
+    background-color: #64748b; /* Emas/Oranye */
+}
+
