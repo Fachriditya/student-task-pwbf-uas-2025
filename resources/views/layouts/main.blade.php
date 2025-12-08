@@ -79,17 +79,18 @@
                 <li><a href="{{ route('dokter.profil.index') }}">Profil</a></li>
                 
                 <li class="sidebar-label">PEKERJAAN</li>
-                <li><a href="{{ route('dokter.temu-dokter.index') }}">Temu Dokter</a></li>
-                <li><a href="{{ route('dokter.rekam-medis.index') }}">Rekam Medis</a></li>
-                <li><a href="{{ route('dokter.pet.index') }}">Data Pasien</a></li>
+                <li><a href="{{ route('dokter.temu-dokter.index') }}">Jadwal Temu Dokter</a></li>
+                <li><a href="{{ route('dokter.pet.index') }}">Data Pasien & Rekam Medis</a></li>
 
             @elseif (session('user_role') == 3)
             <li class="sidebar-label">DASHBOARD</li>
                 <li><a href="{{ route('perawat.dashboard.index') }}">Dashboard</a></li>
-
+                <li><a href="{{ route('perawat.profil.index') }}">Profil</a></li>
+                
                 <li class="sidebar-label">PEKERJAAN</li>
-                <li><a href="#">Kelola Perawatan</a></li>
-                <li><a href="#">Rekam Medis Pasien</a></li>
+                <li><a href="{{ route('perawat.temu-dokter.index') }}">Temu Dokter</a></li>
+                <li><a href="{{ route('perawat.rekam-medis.index') }}">Rekam Medis</a></li>
+                <li><a href="{{ route('perawat.pet.index') }}">Data Pasien</a></li>
 
             @endif
             <li class="sidebar-label">LOGOUT</li>

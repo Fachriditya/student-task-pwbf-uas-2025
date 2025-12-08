@@ -5,14 +5,13 @@
 
     <div class="content-box">
         <h1 class="page-title">Input Tindakan & Resep</h1>
-        <p>Silakan input tindakan medis dan resep obat untuk pasien ini.</p>
+        <p>Silakan input tindakan medis dan resep obat secara rinci per item.</p>
 
         <form action="{{ route('dokter.rekam-medis.update', $rekamMedis->idrekam_medis) }}" method="POST">
             @csrf
             @method('PUT')
 
             <div class="row">
-                <!-- KOLOM KIRI: DATA MEDIS UTAMA (READ ONLY) -->
                 <div class="col-md-6">
                     
                     <div class="mb-3">
@@ -24,7 +23,6 @@
 
                     <div class="mb-3">
                         <label class="form-label font-weight-bold">Anamnesa (Keluhan):</label>
-                        <!-- Ditambahkan READONLY dan style abu-abu -->
                         <textarea class="form-control" rows="3" readonly style="background-color: #e9ecef;">{{ $rekamMedis->anamnesa }}</textarea>
                     </div>
 
@@ -41,43 +39,80 @@
 
                 </div>
 
-                <!-- KOLOM KANAN: INPUT TINDAKAN (EDITABLE) -->
                 <div class="col-md-6">
                     <div class="card border-primary mb-3">
-                        <div class="card-header bg-primary text-white font-weight-bold">
+                        <div class="form-label font-weight-bold">
+                            <span>Daftar Tindakan/Obat:</span>
                         </div>
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <label class="form-label">Daftar Tindakan/Obat:</label>
-                                <div style="max-height: 300px; overflow-y: auto; border: 1px solid #ced4da; padding: 10px; border-radius: 4px;">
-                                    @foreach($tindakan as $item)
-                                        <div class="form-check">
-                                            <input class="form-check-input" type="checkbox" name="tindakan_id[]" 
-                                                   value="{{ $item->idkode_tindakan_terapi }}" 
-                                                   id="tindakan_{{ $item->idkode_tindakan_terapi }}"
-                                                   {{ in_array($item->idkode_tindakan_terapi, $selectedTindakan) ? 'checked' : '' }}>
-                                            
-                                            <label class="form-check-label" for="tindakan_{{ $item->idkode_tindakan_terapi }}">
-                                                {{ $item->deskripsi_tindakan_terapi }} 
-                                                <small style="color: #888;">({{ $item->kategori->nama_kategori }})</small>
-                                            </label>
-                                        </div>
-                                    @endforeach
-                                </div>
-                                @error('tindakan_id') <div class="text-danger small">{{ $message }}</div> @enderror
+                        
+                        <div class="card-body p-0">
+                            <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
+                                <table class="table table-bordered table-striped mb-0 small" id="table-tindakan">
+                                    <thead class="bg-light text-center">
+                                        <tr>
+                                            <th style="width: 45%;">Tindakan / Obat</th>
+                                            <th style="width: 40%;">Catatan (Dosis)</th>
+                                            <th style="width: 15%;"></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tindakan-container">
+                                        @forelse($rekamMedis->details as $detail)
+                                            <tr>
+                                                <td>
+                                                    <select name="tindakan_id[]" class="form-control form-control-sm" required>
+                                                        <option value="">-- Pilih --</option>
+                                                        @foreach($tindakan as $t)
+                                                            <option value="{{ $t->idkode_tindakan_terapi }}" 
+                                                                {{ $t->idkode_tindakan_terapi == $detail->idkode_tindakan_terapi ? 'selected' : '' }}>
+                                                                {{ $t->deskripsi_tindakan_terapi }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="detail[]" class="form-control form-control-sm" 
+                                                           placeholder="Dosis..." 
+                                                           value="{{ $detail->detail }}">
+                                                </td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-red btn-sm btn-remove">Hapus</button>
+                                                </td>
+                                            </tr>
+                                        @empty
+                                            <tr>
+                                                <td>
+                                                    <select name="tindakan_id[]" class="form-control form-control-sm" required>
+                                                        <option value="">-- Pilih --</option>
+                                                        @foreach($tindakan as $t)
+                                                            <option value="{{ $t->idkode_tindakan_terapi }}">
+                                                                {{ $t->deskripsi_tindakan_terapi }}
+                                                            </option>
+                                                        @endforeach
+                                                    </select>
+                                                </td>
+                                                <td>
+                                                    <input type="text" name="detail[]" class="form-control form-control-sm" placeholder="Dosis...">
+                                                </td>
+                                                <td class="text-center">
+                                                    <button type="button" class="btn btn-red btn-sm btn-remove">Hapus</button>
+                                                </td>
+                                            </tr>
+                                        @endforelse
+                                    </tbody>
+                                </table>
                             </div>
-
-                            <div class="mb-3">
-                                <label for="detail_tindakan" class="form-label font-weight-bold">Catatan Resep / Dosis:</label>
-                                <textarea name="detail_tindakan" id="detail_tindakan" class="form-control" rows="3" placeholder="Contoh: 3x1 hari sesudah makan...">{{ old('detail_tindakan', $rekamMedis->details->first()->detail ?? '') }}</textarea>
-                                <small class="text-muted">*Catatan ini akan tersimpan untuk semua tindakan yang dipilih.</small>
+                            
+                            <div class="p-3 bg-light border-top">
+                                <button type="button" class="btn btn-blue btn-sm" id="btn-add-row">
+                                    <i class="fas fa-plus mr-1"></i> Tambah Baris
+                                </button>
                             </div>
                         </div>
                     </div>
 
-                    <div class="text-right">
+                    <div class="text-right mt-3">
                         <a href="{{ route('dokter.rekam-medis.index') }}" class="btn btn-default">Batal</a>
-                        <button type="submit" class="btn btn-primary ">
+                        <button type="submit" class="btn btn-primary shadow-sm">
                             <i class="fas fa-save mr-1"></i> Simpan Data
                         </button>
                     </div>
@@ -85,4 +120,51 @@
             </div>
         </form>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.getElementById('tindakan-container');
+            const btnAdd = document.getElementById('btn-add-row');
+
+            const tindakanOptions = `
+                <option value="">-- Pilih --</option>
+                @foreach($tindakan as $t)
+                    <option value="{{ $t->idkode_tindakan_terapi }}">{{ $t->deskripsi_tindakan_terapi }}</option>
+                @endforeach
+            `;
+
+            btnAdd.addEventListener('click', function() {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>
+                        <select name="tindakan_id[]" class="form-control form-control-sm" required>
+                            ${tindakanOptions}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="detail[]" class="form-control form-control-sm" placeholder="Dosis...">
+                    </td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-red btn-sm btn-remove">Hapus</button>
+                    </td>
+                `;
+                container.appendChild(tr);
+            });
+
+            container.addEventListener('click', function(e) {
+                if (e.target.classList.contains('btn-remove') || e.target.closest('.btn-remove')) {
+                    const row = e.target.closest('tr');
+                    const totalRows = container.querySelectorAll('tr').length;
+
+                    if (totalRows > 1) {
+                        row.remove();
+                    } else {
+                        row.querySelector('select').value = '';
+                        row.querySelector('input').value = '';
+                        alert('Minimal satu tindakan harus ada.');
+                    }
+                }
+            });
+        });
+    </script>
 @endsection

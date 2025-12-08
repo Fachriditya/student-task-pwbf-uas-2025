@@ -18,14 +18,19 @@ use App\Http\Controllers\Admin\PemilikController;
 use App\Http\Controllers\Admin\TemuDokterController as AdminTemuDokterController;
 use App\Http\Controllers\Admin\RekamMedisController as AdminRekamMedis;
 use App\Http\Controllers\Resepsionis\DashboardResepsionisController;
-use App\Http\Controllers\Perawat\DashboardPerawatController;
-use App\Http\Controllers\Dokter\DashboardDokterController;
 use App\Http\Controllers\Pemilik\DashboardPemilikController;
-use App\Http\Controllers\Dokter\RekamMedisController as DokterRekamMedis;
 
+use App\Http\Controllers\Dokter\DashboardDokterController;
 use App\Http\Controllers\Dokter\DokterController as DokterDokterController;
 use App\Http\Controllers\Dokter\TemuDokterController as DokterTemuDokterController;
+use App\Http\Controllers\Dokter\RekamMedisController as DokterRekamMedis;
 use App\Http\Controllers\Dokter\PetController as DokterPetController;
+
+use App\Http\Controllers\Perawat\DashboardPerawatController;
+use App\Http\Controllers\Perawat\PerawatController as PerawatPerawatController;
+use App\Http\Controllers\Perawat\TemuDokterController as PerawatTemuDokterController;
+use App\Http\Controllers\Perawat\RekamMedisController as PerawatRekamMedis;
+use App\Http\Controllers\Perawat\PetController as PerawatPetController;
 
 Route::get('/', [SiteController::class, 'index'])->name('site.home');
 
@@ -153,8 +158,24 @@ Route::middleware(['isResepsionis'])
 Route::middleware(['isPerawat'])
     ->prefix('perawat') 
     ->group(function () {
-    Route::get('/dashboard', [DashboardPerawatController::class, 'index'])
-        ->name('perawat.dashboard');
+    Route::get('/dashboard', [DashboardPerawatController::class, 'index'])->name('perawat.dashboard.index');
+
+    Route::get('/profil', [PerawatPerawatController::class, 'index'])->name('perawat.profil.index');
+    Route::get('/profil/edit', [PerawatPerawatController::class, 'edit'])->name('perawat.profil.edit');
+    Route::put('/profil', [PerawatPerawatController::class, 'update'])->name('perawat.profil.update');
+
+    Route::get('/temu-dokter', [PerawatTemuDokterController::class, 'index'])->name('perawat.temu-dokter.index');
+
+    Route::get('/rekam-medis', [PerawatRekamMedis::class, 'index'])->name('perawat.rekam-medis.index');
+    Route::get('/rekam-medis/create', [PerawatRekamMedis::class, 'create'])->name('perawat.rekam-medis.create');
+    Route::post('/rekam-medis', [PerawatRekamMedis::class, 'store'])->name('perawat.rekam-medis.store');
+    Route::get('/rekam-medis/{id}', [PerawatRekamMedis::class, 'show'])->name('perawat.rekam-medis.show');
+    Route::get('/rekam-medis/{id}/edit', [PerawatRekamMedis::class, 'edit'])->name('perawat.rekam-medis.edit');
+    Route::put('/rekam-medis/{id}', [PerawatRekamMedis::class, 'update'])->name('perawat.rekam-medis.update');
+    Route::delete('/rekam-medis/{id}', [PerawatRekamMedis::class, 'destroy'])->name('perawat.rekam-medis.destroy');
+
+    Route::get('/pet', [PerawatPetController::class, 'index'])->name('perawat.pet.index');
+
 });
 
 Route::middleware(['isDokter'])
@@ -164,7 +185,7 @@ Route::middleware(['isDokter'])
     Route::get('/dashboard', [DashboardDokterController::class, 'index'])->name('dokter.dashboard.index');
 
     Route::get('/profil', [DokterDokterController::class, 'index'])->name('dokter.profil.index');
-    Route::get('/profil/edit', [DokterDokterController::class, 'edit'])->name('dokter.profil.edit'); // Tambah ini
+    Route::get('/profil/edit', [DokterDokterController::class, 'edit'])->name('dokter.profil.edit');
     Route::put('/profil', [DokterDokterController::class, 'update'])->name('dokter.profil.update');
 
     Route::get('/temu-dokter', [DokterTemuDokterController::class, 'index'])->name('dokter.temu-dokter.index');

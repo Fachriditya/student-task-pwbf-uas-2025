@@ -37,7 +37,7 @@ class RekamMedisController extends Controller
     public function create()
     {
         $reservasi = TemuDokter::with(['pet.pemilik.user'])
-                                ->where('status', 'P') 
+                                ->where('status', 'P')
                                 ->orderBy('waktu_daftar', 'desc')
                                 ->get();
 
@@ -56,7 +56,8 @@ class RekamMedisController extends Controller
             'temuan_klinis'      => 'required|string',
             'diagnosa'           => 'required|string',
             'tindakan_id'        => 'nullable|array',
-            'detail_tindakan'    => 'nullable|string'
+            'tindakan_id.*'      => 'exists:kode_tindakan_terapi,idkode_tindakan_terapi',
+            'detail'             => 'nullable|array'
         ]);
 
         try {
@@ -71,21 +72,23 @@ class RekamMedisController extends Controller
                 'tanggal_periksa'    => now(),
             ]);
 
-            if ($request->has('tindakan_id')) {
-                $singleDetail = $request->detail_tindakan ?: '-';
+            if ($request->has('tindakan_id') && is_array($request->tindakan_id)) {
+                
+                foreach ($request->tindakan_id as $index => $idTindakan) {
+                    
+                    $catatan = isset($request->detail[$index]) ? $request->detail[$index] : '-';
 
-                foreach ($request->tindakan_id as $idTindakan) {
                     DetailRekamMedis::create([
-                        'idrekam_medis'          => $rekamMedis->idrekam_medis,
+                        'idrekam_medis'        => $rekamMedis->idrekam_medis,
                         'idkode_tindakan_terapi' => $idTindakan,
-                        'detail'                 => $singleDetail
+                        'detail'               => $catatan
                     ]);
                 }
             }
 
             $res = TemuDokter::find($request->idreservasi_dokter);
             if ($res) {
-                $res->status = 'S'; 
+                $res->status = 'S';
                 $res->save();
             }
 
@@ -103,26 +106,27 @@ class RekamMedisController extends Controller
     {
         $rekamMedis = RekamMedis::with(['details', 'reservasi.pet'])->findOrFail($id);
         $tindakan = TindakanTerapi::with('kategori')->get();
-        $selectedTindakan = $rekamMedis->details->pluck('idkode_tindakan_terapi')->toArray();
         $dokter = RoleUser::with('user')->where('idrole', 2)->get();
-        $existingDetail = $rekamMedis->details->first()->detail ?? '';
 
-        return view('admin.rekam-medis.edit', compact('rekamMedis', 'tindakan', 'selectedTindakan', 'dokter', 'existingDetail'));
+        return view('admin.rekam-medis.edit', compact('rekamMedis', 'tindakan', 'dokter'));
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
-            'anamnesa'        => 'required',
-            'temuan_klinis'   => 'required',
-            'diagnosa'        => 'required',
-            'tindakan_id'     => 'nullable|array',
-            'detail_tindakan' => 'nullable|string'
+            'anamnesa'      => 'required',
+            'temuan_klinis' => 'required',
+            'diagnosa'      => 'required',
+            'tindakan_id'   => 'nullable|array',
+            'tindakan_id.*' => 'exists:kode_tindakan_terapi,idkode_tindakan_terapi',
+            'detail'        => 'nullable|array'
         ]);
 
         try {
             DB::beginTransaction();
+            
             $rekamMedis = RekamMedis::findOrFail($id);
+            
             $rekamMedis->update([
                 'anamnesa'      => $request->anamnesa,
                 'temuan_klinis' => $request->temuan_klinis,
@@ -131,14 +135,16 @@ class RekamMedisController extends Controller
 
             DetailRekamMedis::where('idrekam_medis', $id)->delete();
 
-            if ($request->has('tindakan_id')) {
-                $singleDetail = $request->detail_tindakan ?: '-';
+            if ($request->has('tindakan_id') && is_array($request->tindakan_id)) {
+                
+                foreach ($request->tindakan_id as $index => $idTindakan) {
+                    
+                    $catatan = isset($request->detail[$index]) ? $request->detail[$index] : '-';
 
-                foreach ($request->tindakan_id as $idTindakan) {
                     DetailRekamMedis::create([
-                        'idrekam_medis'          => $id,
+                        'idrekam_medis'        => $id,
                         'idkode_tindakan_terapi' => $idTindakan,
-                        'detail'                 => $singleDetail
+                        'detail'               => $catatan
                     ]);
                 }
             }
@@ -161,7 +167,7 @@ class RekamMedisController extends Controller
             $data = RekamMedis::findOrFail($id);
             $idReservasi = $data->idreservasi_dokter;
 
-            $data->details()->delete(); 
+            $data->details()->delete();
             $data->delete();
 
             $reservasi = TemuDokter::find($idReservasi);

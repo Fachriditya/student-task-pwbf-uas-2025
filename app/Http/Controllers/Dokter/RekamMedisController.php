@@ -28,12 +28,21 @@ class RekamMedisController extends Controller
         $dokterId = $this->getDokterId();
     
         $tanggal = $request->input('tanggal', date('Y-m-d'));
+        
+        $filterPetId = $request->input('idpet');
 
-        $rekamMedis = RekamMedis::with(['reservasi.pet.pemilik.user'])
-                ->where('dokter_pemeriksa', $dokterId)
-                ->whereDate('created_at', $tanggal)
-                ->latest()
-                ->get();
+        $query = RekamMedis::with(['reservasi.pet.pemilik.user'])
+                ->where('dokter_pemeriksa', $dokterId);
+
+        if ($filterPetId) {
+            $query->whereHas('reservasi', function($q) use ($filterPetId) {
+                $q->where('idpet', $filterPetId);
+            });
+        } else {
+            $query->whereDate('created_at', $tanggal);
+        }
+
+        $rekamMedis = $query->latest()->get();
 
         return view('dokter.rekam-medis.index', compact('rekamMedis', 'tanggal'));
     }
@@ -65,17 +74,16 @@ class RekamMedisController extends Controller
                                 ->firstOrFail();
 
         $tindakan = TindakanTerapi::with('kategori')->get();
-        
-        $selectedTindakan = $rekamMedis->details->pluck('idkode_tindakan_terapi')->toArray();
 
-        return view('dokter.rekam-medis.edit', compact('rekamMedis', 'tindakan', 'selectedTindakan'));
+        return view('dokter.rekam-medis.edit', compact('rekamMedis', 'tindakan'));
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
-            'tindakan_id'     => 'nullable|array',
-            'detail_tindakan' => 'nullable|string',
+            'tindakan_id'   => 'nullable|array',
+            'tindakan_id.*' => 'exists:kode_tindakan_terapi,idkode_tindakan_terapi',
+            'detail'        => 'nullable|array',
         ]);
 
         try {
@@ -89,15 +97,16 @@ class RekamMedisController extends Controller
 
             DetailRekamMedis::where('idrekam_medis', $id)->delete();
 
-            if ($request->has('tindakan_id')) {
+            if ($request->has('tindakan_id') && is_array($request->tindakan_id)) {
                 
-                $catatanDetail = $request->detail_tindakan ?? '-';
+                foreach ($request->tindakan_id as $index => $idTindakan) {
+                    
+                    $catatan = isset($request->detail[$index]) ? $request->detail[$index] : '-';
 
-                foreach ($request->tindakan_id as $idTindakan) {
                     DetailRekamMedis::create([
                         'idrekam_medis'        => $id,
                         'idkode_tindakan_terapi' => $idTindakan,
-                        'detail'               => $catatanDetail,
+                        'detail'               => $catatan,
                     ]);
                 }
             }

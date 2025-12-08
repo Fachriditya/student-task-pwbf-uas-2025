@@ -24,6 +24,7 @@
                     <th>Jenis & Ras</th>
                     <th>Gender</th>
                     <th style="min-width: 100px;">Tgl Lahir</th>
+                    <th class="text-center" style="width: 15%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -52,10 +53,17 @@
                                 ({{ \Carbon\Carbon::parse($pet->tanggal_lahir)->age }} Thn)
                             </small>
                         </td>
+                        <td class="text-center">
+                            <a href="{{ route('dokter.rekam-medis.index', ['idpet' => $pet->idpet]) }}" 
+                               class="btn btn-blue btn-sm" 
+                               title="Lihat Riwayat Medis Hewan Ini">
+                                <i class="fas fa-file-medical mr-1"></i> Rekam Medis
+                            </a>
+                        </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center py-4 text-muted">Data Pet masih kosong.</td>
+                        <td colspan="7" class="text-center py-4 text-muted">Data Pet masih kosong.</td>
                     </tr>
                 @endforelse
             </tbody>
