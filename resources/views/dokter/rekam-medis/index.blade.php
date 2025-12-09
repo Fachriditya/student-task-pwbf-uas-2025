@@ -7,7 +7,12 @@
         {{-- Header Wrapper --}}
         <div class="page-header-wrapper">
             <div class="page-header-text">
-                <h1 class="page-title">Riwayat Pemeriksaan</h1>
+                <h1 class="page-title">
+                    Riwayat Pemeriksaan
+                    @if(isset($pet))
+                        : <span class="text-primary">{{ $pet->nama }}</span>
+                    @endif
+                </h1>
                 <p class="page-subtitle">Daftar pasien yang terdaftar dalam pemeriksaan Anda.</p>
             </div>
             

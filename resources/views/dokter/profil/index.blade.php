@@ -58,7 +58,7 @@
                     <hr class="my-2">
 
                     <div class="row mb-3 mt-3">
-                        <div class="col-sm-4 text-secondary font-weight-bold"><b>No. Handphone</b></div>
+                        <div class="col-sm-4 text-secondary font-weight-bold"><b>No. Handphone :</b></div>
                         <br>
                         <div class="col-sm-8 text-dark font-weight-bold">
                             {{ $dokter->no_hp ?? '-' }}
@@ -68,7 +68,7 @@
                     <hr class="my-2">
 
                     <div class="row mb-3 mt-3">
-                        <div class="col-sm-4 text-secondary font-weight-bold"><b>Jenis Kelamin</b></div>
+                        <div class="col-sm-4 text-secondary font-weight-bold"><b>Jenis Kelamin :</b></div>
                         <br>
                         <div class="col-sm-8">
                             @if(optional($dokter)->jenis_kelamin == 'L') 
@@ -84,7 +84,7 @@
                     <hr class="my-2">
 
                     <div class="row mb-3 mt-3">
-                        <div class="col-sm-4 text-secondary font-weight-bold"><b>Alamat Praktik</b></div>
+                        <div class="col-sm-4 text-secondary font-weight-bold"><b>Alamat Praktik :</b></div>
                         <br>
                         <div class="col-sm-8 text-dark">
                             {{ $dokter->alamat ?? '-' }}

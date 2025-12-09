@@ -11,6 +11,7 @@ use App\Models\DetailRekamMedis;
 use App\Models\TemuDokter;
 use App\Models\RoleUser;
 use App\Models\TindakanTerapi;
+use App\Models\Pet;
 
 class RekamMedisController extends Controller
 {
@@ -26,25 +27,28 @@ class RekamMedisController extends Controller
     public function index(Request $request)
     {
         $dokterId = $this->getDokterId();
-    
+
         $tanggal = $request->input('tanggal', date('Y-m-d'));
-        
         $filterPetId = $request->input('idpet');
+    
+        $pet = null;
 
         $query = RekamMedis::with(['reservasi.pet.pemilik.user'])
-                ->where('dokter_pemeriksa', $dokterId);
+            ->where('dokter_pemeriksa', $dokterId);
 
         if ($filterPetId) {
+            $pet = Pet::find($filterPetId);
+
             $query->whereHas('reservasi', function($q) use ($filterPetId) {
                 $q->where('idpet', $filterPetId);
             });
         } else {
-            $query->whereDate('created_at', $tanggal);
+        $query->whereDate('created_at', $tanggal);
         }
 
         $rekamMedis = $query->latest()->get();
 
-        return view('dokter.rekam-medis.index', compact('rekamMedis', 'tanggal'));
+    return view('dokter.rekam-medis.index', compact('rekamMedis', 'tanggal', 'pet'));
     }
 
     public function show($id)
