@@ -11,13 +11,21 @@ use Carbon\Carbon;
 
 class TemuDokterController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $temuDokter = TemuDokter::with(['pet.pemilik.user', 'dokter.user', 'rekamMedis'])
-                                ->orderBy('waktu_daftar', 'desc')
-                                ->get();
+        $tanggal = $request->input('tanggal');
 
-        return view('admin.temu-dokter.index', compact('temuDokter'));
+        $query = TemuDokter::with(['pet.pemilik.user', 'dokter.user', 'rekamMedis']);
+
+        if ($tanggal) {
+            $query->whereDate('waktu_daftar', $tanggal);
+        }
+
+        $temuDokter = $query->orderBy('waktu_daftar', 'desc')
+                            ->orderBy('no_urut', 'asc')
+                            ->get();
+
+        return view('admin.temu-dokter.index', compact('temuDokter', 'tanggal'));
     }
 
     public function create()
@@ -57,6 +65,11 @@ class TemuDokterController extends Controller
     public function edit($id)
     {
         $reservasi = TemuDokter::findOrFail($id);
+        
+        if ($reservasi->status == 'S') {
+            return back()->with('error', 'Reservasi yang sudah selesai tidak dapat diedit.');
+        }
+
         $pets = Pet::with('pemilik.user')->get();
         $dokter = RoleUser::with('user')->where('idrole', 2)->get();
         return view('admin.temu-dokter.edit', compact('reservasi', 'pets', 'dokter'));
@@ -64,17 +77,18 @@ class TemuDokterController extends Controller
 
     public function update(Request $request, $id)
     {
-        if ($request->status == 'C') {
+        $reservasi = TemuDokter::findOrFail($id);
+
+        if ($request->status == 'C' && count($request->all()) <= 4) {
             try {
-                $reservasi = TemuDokter::findOrFail($id);
                 if ($reservasi->status == 'S') {
-                    return back()->with('error', 'Reservasi yang sudah selesai tidak bisa dibatalkan.');
+                    return back()->with('error', 'Reservasi selesai tidak bisa dibatalkan.');
                 }
                 $reservasi->update(['status' => 'C']);
                 return redirect()->route('admin.temu-dokter.index')
                                  ->with('success', 'Reservasi berhasil dibatalkan.');
             } catch (\Exception $e) {
-                return back()->with('error', 'Gagal membatalkan: ' . $e->getMessage());
+                return back()->with('error', 'Gagal: ' . $e->getMessage());
             }
         }
 
@@ -83,12 +97,11 @@ class TemuDokterController extends Controller
             'idrole_user'  => 'required|exists:role_user,idrole_user',
             'waktu_daftar' => 'required|date',
             'no_urut'      => 'required|integer',
-            'status'       => 'required|in:P,C', 
+            'status'       => 'required|in:P,C',
         ]);
 
         try {
             $waktuFix = Carbon::parse($request->waktu_daftar)->format('Y-m-d H:i:s');
-            $reservasi = TemuDokter::findOrFail($id);
             
             if($reservasi->status == 'S') {
                 return back()->with('error', 'Data tidak dapat diubah.');
@@ -113,7 +126,7 @@ class TemuDokterController extends Controller
     {
         try {
             TemuDokter::findOrFail($id)->delete();
-            return redirect()->route('admin.temu-dokter.index')->with('success', 'Data dihapus.');
+            return redirect()->route('admin.temu-dokter.index')->with('success', 'Data dihapus permanen.');
         } catch (\Exception $e) {
             return back()->with('error', 'Gagal hapus: ' . $e->getMessage());
         }

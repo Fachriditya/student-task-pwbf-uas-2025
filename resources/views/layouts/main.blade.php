@@ -64,15 +64,14 @@
             @elseif (session('user_role') == 4)
                 <li class="sidebar-label">DASHBOARD</li>
                 <li><a href="{{ route('resepsionis.dashboard.index') }}">Dashboard</a></li>
-                
-                <li class="sidebar-label">REGISTRASI</li>
-                <li><a href="#">Registrasi Pemilik</a></li>
-                <li><a href="#">Registrasi Pet</a></li>
-                
-                <li class="sidebar-label">JADWAL</li>
-                <li><a href="#">Temu Dokter</a></li>
-                
 
+                <li class="sidebar-label">JADWAL</li>
+                <li><a href="{{ route('resepsionis.temu-dokter.index') }}">Temu Dokter</a></li>
+                
+                <li class="sidebar-label">DATA PASIEN</li>
+                <li><a href="{{ route('resepsionis.pemilik.index') }}">Data Pemilik</a></li>
+                <li><a href="{{ route('resepsionis.pet.index') }}">Data Pet</a></li>
+                
             @elseif (session('user_role') == 2)
             <li class="sidebar-label">DASHBOARD</li>
                 <li><a href="{{ route('dokter.dashboard.index') }}">Dashboard</a></li>

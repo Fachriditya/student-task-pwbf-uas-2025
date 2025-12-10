@@ -5,7 +5,37 @@
 
     <div class="content-box">
         <h1 class="page-title">Jadwal Temu Dokter</h1>
-        <p>Daftar antrian dan reservasi pemeriksaan hewan.</p>
+        <p>Daftar antrian dan reservasi pemeriksaan hewan (Admin).</p>
+
+        <div class="mb-4 p-3 bg-light rounded border">
+            <form action="{{ route('admin.temu-dokter.index') }}" method="GET">
+                <div class="row align-items-end">
+                    <div class="col-md-4">
+                        <label for="tanggal" class="form-label font-weight-bold">Pilih Tanggal:</label>
+                        <div class="input-group">
+                            <input type="date" name="tanggal" id="tanggal" class="form-control" value="{{ $tanggal }}">
+                            <button type="submit" class="btn btn-primary">
+                                Cari
+                            </button>
+                        </div>
+                    </div>
+                    
+                    @if($tanggal)
+                        <div class="col-md-2">
+                            <a href="{{ route('admin.temu-dokter.index') }}" class="btn btn-default">
+                                Tampilkan Semua
+                            </a>
+                        </div>
+                    @endif
+
+                    <div class="col-md text-right">
+                        <a href="{{ route('admin.temu-dokter.create') }}" class="btn btn-primary">
+                            Tambah Reservasi Baru
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
 
         @if (session('success'))
             <div class="alert alert-success">{{ session('success') }}</div>
@@ -14,25 +44,21 @@
             <div class="alert alert-error">{{ session('error') }}</div>
         @endif
 
-        <div class="mb-3">
-            <a href="{{ route('admin.temu-dokter.create') }}" class="btn btn-primary">Tambah Reservasi Baru</a>
-        </div>
-
         <table class="data-table">
             <thead>
                 <tr>
-                    <th class="text-center" style="width: 5%;">No</th>
+                    <th class="text-center" style="width: 10%;">No. Antrian</th>
                     <th>Waktu & Tanggal</th>
                     <th>Pasien (Pet)</th>
                     <th>Dokter</th>
                     <th class="text-center">Status</th>
-                    <th class="text-left" style="width: 15%;">Aksi</th>
+                    <th class="text-left" style="width: 20%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($temuDokter as $item)
                     <tr>
-                        <td class="text-center" style="font-size: 1.2em; font-weight: bold;">
+                        <td class="text-center" style="font-size: 1.4em; font-weight: bold; color: #2c3e50;">
                             {{ $item->no_urut }}
                         </td>
                         <td>
@@ -58,38 +84,55 @@
                         <td class="text-left">
                             <div class="action-buttons">
                                 @if($item->status == 'P')
+                                    <a href="{{ route('admin.temu-dokter.edit', $item->idreservasi_dokter) }}" class="btn btn-blue btn-sm" title="Edit Data">
+                                        Edit
+                                    </a>
+
                                     <form action="{{ route('admin.temu-dokter.update', $item->idreservasi_dokter) }}" 
                                           method="POST" 
-                                          onsubmit="return confirm('Apakah Anda yakin ingin membatalkan reservasi ini?');">
+                                          class="d-inline ml-1"
+                                          onsubmit="return confirm('Batalkan reservasi ini?');">
                                         @csrf
                                         @method('PUT')
                                         <input type="hidden" name="status" value="C">
-                                        <button type="submit" class="btn btn-red" title="Batalkan Reservasi">
+                                        <input type="hidden" name="idpet" value="{{ $item->idpet }}">
+                                        <input type="hidden" name="idrole_user" value="{{ $item->idrole_user }}">
+                                        <input type="hidden" name="waktu_daftar" value="{{ $item->waktu_daftar }}">
+                                        <input type="hidden" name="no_urut" value="{{ $item->no_urut }}">
+                                        
+                                        <button type="submit" class="btn btn-yellow btn-sm" title="Cancel">
                                             Cancel
                                         </button>
                                     </form>
+
                                 @elseif($item->status == 'S')
                                     @if($item->rekamMedis)
                                         <a href="{{ route('admin.rekam-medis.show', $item->rekamMedis->idrekam_medis) }}" 
                                            style="background-color: #3b82f6; color: white; padding: 6px 12px; border-radius: 5px; text-decoration: none; font-size: 0.9em; font-weight: 600;">
-                                            Lihat Rekam Medis
+                                            Lihat RM
                                         </a>
                                     @else
-                                        <span class="text-muted"><i class="fas fa-check"></i> Final</span>
+                                        <span class="text-muted small"><i class="fas fa-check"></i> Final</span>
                                     @endif
-                                @else
-                                    <span class="text-muted" style="font-size: 0.9em;">-</span>
+
+                                @elseif($item->status == 'C')
+                                    <span class="text-muted small">-</span>
                                 @endif
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center">Belum ada jadwal temu dokter.</td>
+                        <td colspan="6" class="text-center py-4 text-muted">
+                            @if($tanggal)
+                                Tidak ada jadwal pada tanggal <strong>{{ \Carbon\Carbon::parse($tanggal)->format('d M Y') }}</strong>.
+                            @else
+                                Belum ada data jadwal temu dokter sama sekali.
+                            @endif
+                        </td>
                     </tr>
                 @endforelse
             </tbody>
         </table>
-    </div>
-
+    </div> 
 @endsection

@@ -32,6 +32,10 @@ use App\Http\Controllers\Perawat\TemuDokterController as PerawatTemuDokterContro
 use App\Http\Controllers\Perawat\RekamMedisController as PerawatRekamMedis;
 use App\Http\Controllers\Perawat\PetController as PerawatPetController;
 
+use App\Http\Controllers\Resepsionis\TemuDokterController as ResepsionisTemuDokterController;
+use App\Http\Controllers\Resepsionis\PemilikController as ResepsionisPemilikController;
+use App\Http\Controllers\Resepsionis\PetController as ResepsionisPetController;
+
 Route::get('/', [SiteController::class, 'index'])->name('site.home');
 
 Route::get('/tentang-kami', function () {
@@ -151,8 +155,28 @@ Route::group(['prefix' => 'admin', 'middleware' => 'isAdmin'], function () {
 Route::middleware(['isResepsionis'])
     ->prefix('resepsionis') 
     ->group(function () {
-    Route::get('/dashboard', [DashboardResepsionisController::class, 'index'])
-        ->name('resepsionis.dashboard');
+    Route::get('/dashboard', [DashboardResepsionisController::class, 'index'])->name('resepsionis.dashboard.index');
+
+    Route::get('/temu-dokter', [ResepsionisTemuDokterController::class, 'index'])->name('resepsionis.temu-dokter.index');
+    Route::get('/temu-dokter/create', [ResepsionisTemuDokterController::class, 'create'])->name('resepsionis.temu-dokter.create');
+    Route::post('/temu-dokter', [ResepsionisTemuDokterController::class, 'store'])->name('resepsionis.temu-dokter.store');
+    Route::get('/temu-dokter/{id}/edit', [ResepsionisTemuDokterController::class, 'edit'])->name('resepsionis.temu-dokter.edit');
+    Route::put('/temu-dokter/{id}', [ResepsionisTemuDokterController::class, 'update'])->name('resepsionis.temu-dokter.update');
+    Route::delete('/temu-dokter/{id}', [ResepsionisTemuDokterController::class, 'destroy'])->name('resepsionis.temu-dokter.destroy');
+
+    Route::get('/pemilik', [ResepsionisPemilikController::class, 'index'])->name('resepsionis.pemilik.index');
+    Route::get('/pemilik/create', [ResepsionisPemilikController::class, 'create'])->name('resepsionis.pemilik.create');
+    Route::post('/pemilik', [ResepsionisPemilikController::class, 'store'])->name('resepsionis.pemilik.store');
+    Route::get('/pemilik/{id}/edit', [ResepsionisPemilikController::class, 'edit'])->name('resepsionis.pemilik.edit');
+    Route::put('/pemilik/{id}', [ResepsionisPemilikController::class, 'update'])->name('resepsionis.pemilik.update');
+    Route::delete('/pemilik/{id}', [ResepsionisPemilikController::class, 'destroy'])->name('resepsionis.pemilik.destroy');
+
+    Route::get('/pet', [ResepsionisPetController::class, 'index'])->name('resepsionis.pet.index');
+    Route::get('/pet/create', [ResepsionisPetController::class, 'create'])->name('resepsionis.pet.create');
+    Route::post('/pet', [ResepsionisPetController::class, 'store'])->name('resepsionis.pet.store');
+    Route::get('/pet/{id}/edit', [ResepsionisPetController::class, 'edit'])->name('resepsionis.pet.edit');
+    Route::put('/pet/{id}', [ResepsionisPetController::class, 'update'])->name('resepsionis.pet.update');
+    Route::delete('/pet/{id}', [ResepsionisPetController::class, 'destroy'])->name('resepsionis.pet.destroy');
 });
 
 Route::middleware(['isPerawat'])
