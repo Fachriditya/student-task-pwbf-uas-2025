@@ -39,7 +39,7 @@
                             <div class="action-buttons">
                                 <a href="{{ route('admin.pemilik.edit', $item->idpemilik) }}" class="btn btn-blue">Edit</a>
                                 
-                                <form action="{{ route('admin.pemilik.destroy', $item->idpemilik) }}" method="POST" class="form-delete" onsubmit="return confirm('Hapus data pemilik {{ $item->user->nama ?? 'ini' }}?');">
+                                <form action="{{ route('admin.pemilik.destroy', $item->idpemilik) }}" method="POST" class="form-delete" onsubmit="return confirm('Hapus data pemilik {{ $item->user->nama ?? ini }}?');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-red">Hapus</button>
