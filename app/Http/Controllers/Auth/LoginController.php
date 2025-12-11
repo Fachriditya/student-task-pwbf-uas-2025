@@ -85,6 +85,8 @@ class LoginController extends Controller
                 return redirect()->route('perawat.dashboard.index')->with('success', 'Login berhasil!');
             case 4:
                 return redirect()->route('resepsionis.dashboard.index')->with('success', 'Login berhasil!');
+            case 5:
+                return redirect()->route('pemilik.dashboard.index')->with('success', 'Login berhasil!');
             default:
                 return redirect('/')->with('success', 'Login berhasil sebagai ' . $roleUtama->nama_role);
         }

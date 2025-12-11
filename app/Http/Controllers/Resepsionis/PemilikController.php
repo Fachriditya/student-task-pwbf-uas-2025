@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Pemilik;
 use App\Models\User;
+use App\Models\Role;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 
@@ -39,7 +40,18 @@ class PemilikController extends Controller
                 'nama'     => $request->nama,
                 'email'    => $request->email,
                 'password' => Hash::make($request->password),
+                'role'     => 'Pemilik',
             ]);
+
+            $rolePemilik = Role::where('nama_role', 'Pemilik')
+                               ->orWhere('nama_role', 'pemilik')
+                               ->first();
+
+            if (!$rolePemilik) {
+                throw new \Exception("Role 'Pemilik' tidak ditemukan di database. Pastikan nama_role 'Pemilik' ada.");
+            }
+
+            $user->roles()->attach($rolePemilik->idrole, ['status' => 1]);
 
             Pemilik::create([
                 'iduser' => $user->iduser,
@@ -50,7 +62,6 @@ class PemilikController extends Controller
             DB::commit();
 
             return redirect()->route('resepsionis.pemilik.index')->with('success', 'Data pemilik & akun berhasil dibuat.');
-
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', 'Gagal menyimpan: ' . $e->getMessage())->withInput();
@@ -66,7 +77,7 @@ class PemilikController extends Controller
     public function update(Request $request, $id)
     {
         $pemilik = Pemilik::findOrFail($id);
-        
+
         $request->validate([
             'nama'     => 'required|string|max:255',
             'email'    => 'required|string|email|max:255|unique:user,email,' . $pemilik->iduser . ',iduser',
@@ -82,11 +93,11 @@ class PemilikController extends Controller
                 'nama'  => $request->nama,
                 'email' => $request->email,
             ];
-            
+
             if ($request->filled('password')) {
                 $dataUser['password'] = Hash::make($request->password);
             }
-            
+
             $pemilik->user->update($dataUser);
 
             $pemilik->update([
@@ -97,7 +108,6 @@ class PemilikController extends Controller
             DB::commit();
 
             return redirect()->route('resepsionis.pemilik.index')->with('success', 'Data pemilik diperbarui.');
-
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', 'Gagal update: ' . $e->getMessage())->withInput();
@@ -107,22 +117,20 @@ class PemilikController extends Controller
     public function destroy($id)
     {
         DB::beginTransaction();
+
         try {
             $pemilik = Pemilik::findOrFail($id);
-            $user = $pemilik->user;
+            $user    = $pemilik->user;
 
             $pemilik->delete();
-            
+
             if ($user) {
-                if(method_exists($user, 'roles')) {
-                    $user->roles()->detach();
-                }
+                $user->roles()->detach();
                 $user->delete();
             }
 
             DB::commit();
             return redirect()->route('resepsionis.pemilik.index')->with('success', 'Data pemilik dan akun berhasil dihapus.');
-
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', 'Gagal menghapus: ' . $e->getMessage());

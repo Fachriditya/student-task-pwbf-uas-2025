@@ -18,7 +18,6 @@ use App\Http\Controllers\Admin\PemilikController;
 use App\Http\Controllers\Admin\TemuDokterController as AdminTemuDokterController;
 use App\Http\Controllers\Admin\RekamMedisController as AdminRekamMedis;
 use App\Http\Controllers\Resepsionis\DashboardResepsionisController;
-use App\Http\Controllers\Pemilik\DashboardPemilikController;
 
 use App\Http\Controllers\Dokter\DashboardDokterController;
 use App\Http\Controllers\Dokter\DokterController as DokterDokterController;
@@ -35,6 +34,12 @@ use App\Http\Controllers\Perawat\PetController as PerawatPetController;
 use App\Http\Controllers\Resepsionis\TemuDokterController as ResepsionisTemuDokterController;
 use App\Http\Controllers\Resepsionis\PemilikController as ResepsionisPemilikController;
 use App\Http\Controllers\Resepsionis\PetController as ResepsionisPetController;
+
+use App\Http\Controllers\Pemilik\DashboardPemilikController;
+use App\Http\Controllers\Pemilik\PemilikController as PemilikPemilikController;
+use App\Http\Controllers\Pemilik\PetController as PemilikPetController;
+use App\Http\Controllers\Pemilik\TemuDokterController as PemilikTemuDokterController;
+use App\Http\Controllers\Pemilik\RekamMedisController as PemilikRekamMedisController;
 
 Route::get('/', [SiteController::class, 'index'])->name('site.home');
 
@@ -223,4 +228,21 @@ Route::middleware(['isDokter'])
     Route::delete('/rekam-medis/{id}', [DokterRekamMedis::class, 'destroy'])->name('dokter.rekam-medis.destroy');
 
     Route::get('/pet', [DokterPetController::class, 'index'])->name('dokter.pet.index');
+});
+
+Route::middleware(['isPemilik'])
+    ->prefix('pemilik') 
+    ->group(function () {
+
+    Route::get('/dashboard', [DashboardPemilikController::class, 'index'])->name('pemilik.dashboard.index');
+
+    Route::get('/profil', [PemilikPemilikController::class, 'index'])->name('pemilik.profil.index');
+
+    Route::get('/temu-dokter', [PemilikTemuDokterController::class, 'index'])->name('pemilik.temu-dokter.index');
+
+    Route::get('/pet', [PemilikPetController::class, 'index'])->name('pemilik.pet.index');
+
+    Route::get('/rekam-medis', [PemilikRekamMedisController::class, 'index'])->name('pemilik.rekam-medis.index');
+    Route::get('/rekam-medis/{id}', [PemilikRekamMedisController::class, 'show'])->name('pemilik.rekam-medis.show');
+
 });
