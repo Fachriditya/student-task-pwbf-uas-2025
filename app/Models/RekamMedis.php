@@ -3,47 +3,56 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 
 class RekamMedis extends Model
 {
-    // 1. Kenalkan nama tabelnya
+    use HasFactory, Notifiable;
+    use SoftDeletes;
+
     protected $table = 'rekam_medis';
     
-    // 2. Kenalkan Primary Key-nya
     protected $primaryKey = 'idrekam_medis';
     
-    // 3. Kolom mana saja yang boleh diisi (Mass Assignable)
     protected $fillable = [
         'idreservasi_dokter',
         'anamnesa',
         'temuan_klinis',
         'diagnosa',
-        'dokter_pemeriksa', // Menyimpan ID dari tabel role_user
+        'dokter_pemeriksa',
+        'deleted_by',
     ];
 
-    // 4. Pengaturan Timestamp (PENTING!)
-    // Karena di database cuma ada 'created_at' dan tidak ada 'updated_at'
-    public $timestamps = true; 
-    const UPDATED_AT = null; // Kita matikan updated_at agar tidak error
+    public $timestamps = false; 
 
-    // --- RELASI (Hubungan Antar Tabel) ---
+    const UPDATED_AT = null;
 
-    // Relasi ke Reservasi (Temu Dokter)
-    // Satu Rekam Medis milik Satu Reservasi
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::deleting(function ($model) {
+            if (Auth::check()) {
+                $model->deleted_by = Auth::id();
+                $model->save();
+            }
+        });
+    }
+
     public function reservasi()
     {
-        // Pastikan Model TemuDokter sudah ada, atau akan kita buat nanti
-        return $this->belongsTo(TemuDokter::class, 'idreservasi_dokter', 'idreservasi_dokter');
+        return $this->belongsTo(TemuDokter::class, 'idreservasi_dokter', 'idreservasi_dokter')->withTrashed();
     }
 
-    // Relasi ke Dokter (RoleUser)
     public function dokter()
     {
-        return $this->belongsTo(RoleUser::class, 'dokter_pemeriksa', 'idrole_user');
+        return $this->belongsTo(RoleUser::class, 'dokter_pemeriksa', 'idrole_user')->withTrashed();
     }
 
-    // Relasi ke Detail (Tindakan/Terapi)
-    // Satu Rekam Medis bisa punya BANYAK Detail Tindakan
     public function details()
     {
         return $this->hasMany(DetailRekamMedis::class, 'idrekam_medis', 'idrekam_medis');

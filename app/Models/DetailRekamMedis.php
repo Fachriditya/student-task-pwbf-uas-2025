@@ -3,37 +3,49 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Auth;
 
 class DetailRekamMedis extends Model
 {
-    // 1. Nama Tabel
+    use HasFactory, Notifiable;
+    use SoftDeletes;
+
     protected $table = 'detail_rekam_medis';
     
-    // 2. Primary Key
     protected $primaryKey = 'iddetail_rekam_medis';
     
-    // 3. Kolom yang boleh diisi
     protected $fillable = [
         'idrekam_medis',
         'idkode_tindakan_terapi',
-        'detail', // Keterangan tambahan tindakan
+        'detail',
+        'deleted_by',
     ];
     
-    // 4. Matikan timestamp karena tabel ini tidak punya kolom created_at/updated_at
     public $timestamps = false;
 
-    // --- RELASI ---
-
-    // Kebalikan dari hasMany di atas
-    public function rekamMedis()
+    protected static function boot()
     {
-        return $this->belongsTo(RekamMedis::class, 'idrekam_medis', 'idrekam_medis');
+        parent::boot();
+
+        static::deleting(function ($model) {
+            if (Auth::check()) {
+                $model->deleted_by = Auth::id();
+                $model->save();
+            }
+        });
     }
 
-    // Relasi ke Master Data Tindakan
+    public function rekamMedis()
+    {
+        return $this->belongsTo(RekamMedis::class, 'idrekam_medis', 'idrekam_medis')->withTrashed();
+    }
+
     public function tindakan()
     {
-        // Pastikan nama Modelnya sesuai dengan file yang kamu punya (misal: KodeTindakanTerapi)
-        return $this->belongsTo(TindakanTerapi::class, 'idkode_tindakan_terapi', 'idkode_tindakan_terapi');
+        return $this->belongsTo(TindakanTerapi::class, 'idkode_tindakan_terapi', 'idkode_tindakan_terapi')->withTrashed();
     }
 }
