@@ -24,7 +24,7 @@
         <table class="data-table" style="table-layout: auto;">
             <thead>
                 <tr>
-                    <th class="text-center" style="width: 5%;">ID</th>
+                    <th class="text-center" style="width: 5%;">No</th>
                     <th>Nama Pet</th>
                     <th>Pemilik</th>
                     <th>Jenis & Ras</th>

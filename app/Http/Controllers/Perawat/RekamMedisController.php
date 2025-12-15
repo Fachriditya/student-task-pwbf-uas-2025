@@ -50,25 +50,23 @@ class RekamMedisController extends Controller
         return view('perawat.rekam-medis.show', compact('rekamMedis'));
     }
 
-    public function create(Request $request) // Tambahkan Request $request
+    public function create(Request $request)
     {
         $idpet = $request->input('idpet');
 
-        $reservasi = TemuDokter::with(['pet.pemilik.user'])
-                                ->where('status', 'P') 
-                                ->orderBy('waktu_daftar', 'desc')
-                                ->get();
+        $reservasi = TemuDokter::with(['pet.pemilik.user', 'dokter.user']) 
+                        ->where('status', 'P') 
+                        ->where('idpet', $idpet)
+                        ->orderBy('waktu_daftar', 'desc')
+                        ->get();
 
-        $dokter = RoleUser::with('user')->where('idrole', 2)->get();
-
-        return view('perawat.rekam-medis.create', compact('reservasi', 'dokter', 'idpet'));
+        return view('perawat.rekam-medis.create', compact('reservasi', 'idpet'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
             'idreservasi_dokter' => 'required|exists:temu_dokter,idreservasi_dokter',
-            'dokter_pemeriksa'   => 'required|exists:role_user,idrole_user',
             'anamnesa'           => 'required|string',
             'temuan_klinis'      => 'required|string',
             'diagnosa'           => 'required|string',
@@ -77,23 +75,26 @@ class RekamMedisController extends Controller
         try {
             DB::beginTransaction();
 
+            $reservasiData = TemuDokter::findOrFail($request->idreservasi_dokter);
+            
+            if (!$reservasiData->idrole_user) {
+                throw new \Exception("Data reservasi ini tidak memiliki dokter yang terdaftar.");
+            }
+
             $rekamMedis = RekamMedis::create([
                 'idreservasi_dokter' => $request->idreservasi_dokter,
-                'dokter_pemeriksa'   => $request->dokter_pemeriksa,
+                'dokter_pemeriksa'   => $reservasiData->idrole_user, 
                 'anamnesa'           => $request->anamnesa,
                 'temuan_klinis'      => $request->temuan_klinis,
                 'diagnosa'           => $request->diagnosa,
-                'tanggal_periksa'    => now(),
             ]);
 
-            $res = TemuDokter::find($request->idreservasi_dokter);
-            if ($res) {
-                $res->status = 'S';
-                $res->save();
-            }
+            $reservasiData->status = 'S';
+            $reservasiData->save();
 
             DB::commit();
-            return redirect()->route('perawat.rekam-medis.index')
+            
+            return redirect()->route('perawat.rekam-medis.index', ['idpet' => $reservasiData->idpet])
                              ->with('success', 'Rekam Medis berhasil dibuat (Menunggu input obat oleh Dokter).');
 
         } catch (\Exception $e) {

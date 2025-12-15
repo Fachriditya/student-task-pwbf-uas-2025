@@ -1,5 +1,6 @@
 @extends('layouts.main')
 @section('title', 'Tambah Rekam Medis (Perawat)')
+
 @section('content')
 
     <div class="content-box">
@@ -8,34 +9,37 @@
 
         <form action="{{ route('perawat.rekam-medis.store') }}" method="POST">
             @csrf
+            
+            <input type="hidden" name="idpet_origin" value="{{ $idpet }}">
 
             <div class="row">
                 <div class="col-md-6">
                     <div class="mb-3">
                         <label for="idreservasi_dokter" class="form-label font-weight-bold">Pilih Pasien / Reservasi:</label>
                         <select name="idreservasi_dokter" id="idreservasi_dokter" class="form-control" required>
-                            <option value="">-- Cari Pasien --</option>
+                            <option value="" data-dokter-nama="-">-- Cari Pasien --</option>
                             @foreach($reservasi as $res)
-                                <option value="{{ $res->idreservasi_dokter }}" {{ old('idreservasi_dokter') == $res->idreservasi_dokter ? 'selected' : '' }}>
-                                    {{ $res->pet->nama }} - {{ $res->pet->pemilik->user->nama }} 
-                                    ({{ \Carbon\Carbon::parse($res->waktu_daftar)->format('d/m/Y') }})
+                                <option value="{{ $res->idreservasi_dokter }}" 
+                                        data-dokter-nama="{{ $res->dokter->user->nama ?? 'Dokter Tidak Ditemukan' }}"
+                                        {{ old('idreservasi_dokter') == $res->idreservasi_dokter ? 'selected' : '' }}>
+                                    {{ $res->pet->nama }} - {{ $res->pet->pemilik->user->nama ?? '-' }} 
+                                    ({{ \Carbon\Carbon::parse($res->waktu_daftar)->format('d/m/Y H:i') }})
                                 </option>
                             @endforeach
                         </select>
                         @error('idreservasi_dokter') <div class="text-danger small">{{ $message }}</div> @enderror
+                        @if($reservasi->isEmpty())
+                            <small class="text-danger">*Tidak ada jadwal reservasi pending untuk hewan ini.</small>
+                        @endif
                     </div>
 
                     <div class="mb-3">
-                        <label for="dokter_pemeriksa" class="form-label font-weight-bold">Dokter Pemeriksa:</label>
-                        <select name="dokter_pemeriksa" id="dokter_pemeriksa" class="form-control" required>
-                            <option value="">-- Pilih Dokter --</option>
-                            @foreach($dokter as $dok)
-                                <option value="{{ $dok->idrole_user }}" {{ old('dokter_pemeriksa') == $dok->idrole_user ? 'selected' : '' }}>
-                                    {{ $dok->user->nama }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('dokter_pemeriksa') <div class="text-danger small">{{ $message }}</div> @enderror
+                        <label for="dokter_display" class="form-label font-weight-bold">Dokter Pemeriksa:</label>
+                        <input type="text" id="dokter_display" class="form-control" 
+                               value="-" 
+                               readonly 
+                               style="background-color: #e9ecef; cursor: not-allowed;">
+                        <small class="text-muted">*Dokter otomatis terpilih sesuai jadwal reservasi.</small>
                     </div>
 
                     <div class="mb-3">
@@ -98,14 +102,32 @@
                     </div>
 
                     <div class="text-right mt-3">
-                        <a href="{{ $idpet ? route('perawat.rekam-medis.index', ['idpet' => $idpet]) : route('perawat.rekam-medis.index') }}" class="btn btn-default">
+                        <a href="{{ $idpet ? route('perawat.pet.index') : route('perawat.rekam-medis.index') }}" class="btn btn-default">
                             Batal
                         </a>
-                        <button type="submit" class="btn btn-primary">Simpan Pemeriksaan Awal</button>
+                        <button type="submit" class="btn btn-primary" {{ $reservasi->isEmpty() ? 'disabled' : '' }}>Simpan Pemeriksaan Awal</button>
                     </div>
                 </div>
             </div>
         </form>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const reservasiSelect = document.getElementById('idreservasi_dokter');
+            const dokterInput = document.getElementById('dokter_display');
+
+            reservasiSelect.addEventListener('change', function() {
+                const selectedOption = reservasiSelect.options[reservasiSelect.selectedIndex];
+                const namaDokter = selectedOption.getAttribute('data-dokter-nama');
+                
+                if (namaDokter) {
+                    dokterInput.value = namaDokter;
+                } else {
+                    dokterInput.value = "-";
+                }
+            });
+        });
+    </script>
 
 @endsection

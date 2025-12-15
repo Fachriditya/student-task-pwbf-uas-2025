@@ -31,7 +31,7 @@
                     <h3 class="mb-1 font-weight-bold text-dark">{{ $user->nama }}</h3>
                     
                     <p class="text-muted mb-0" style="font-size: 1.1em;">
-                        {{ $perawat->pendidikan_terakhir ?? 'Perawat' }}
+                        {{ $perawat->pendidikan ?? 'Perawat' }}
                     </p>
                     
                     <hr class="w-50 mx-auto my-4">

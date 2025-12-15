@@ -33,7 +33,7 @@ class PerawatController extends Controller
             'alamat'              => 'required|string|max:100',
             'no_hp'               => 'required|string|max:45',
             'jenis_kelamin'       => 'required|in:L,P',
-            'pendidikan_terakhir' => 'required|string|max:100',
+            'pendidikan'          => 'required|string|max:100',
             'password'            => 'nullable|string|min:6',
         ]);
 

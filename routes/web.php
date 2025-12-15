@@ -114,7 +114,7 @@ Route::group(['prefix' => 'admin', 'middleware' => 'isAdmin'], function () {
 
     Route::get('/pet', [PetController::class, 'index'])->name('admin.pet.index');
     Route::get('/pet/create', [PetController::class, 'create'])->name('admin.pet.create');
-    Route::post('/pet', [PetController::class, 'store'])->name('admin.pet.store');
+    Route::post('/pet', [PetController::class, 'store'])->name('admin.pet.store');  
     Route::get('/pet/{id}/edit', [PetController::class, 'edit'])->name('admin.pet.edit');
     Route::put('/pet/{id}', [PetController::class, 'update'])->name('admin.pet.update');
     Route::delete('/pet/{id}', [PetController::class, 'destroy'])->name('admin.pet.destroy');
