@@ -36,7 +36,7 @@
             <tbody>
                 @forelse ($pets as $pet)
                     <tr>
-                        <td class="text-center">{{ $pet->idpet }}</td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
                         <td>
                             <strong>{{ $pet->nama }}</strong><br>
                             <small class="text-muted" style="color: #666;">{{ $pet->warna_tanda }}</small>

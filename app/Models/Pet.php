@@ -61,6 +61,6 @@ class Pet extends Model
             'idjenis_hewan',
             'idras_hewan',
             'idjenis_hewan'
-        );
+        )->withTrashed();
     }
 }

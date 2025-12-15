@@ -11,6 +11,9 @@ use Illuminate\Support\Facades\Auth;
 
 class Perawat extends Model
 {
+    use HasFactory, Notifiable;
+    use SoftDeletes;
+    
     protected $table = 'perawat';
 
     protected $primaryKey = 'id_perawat';

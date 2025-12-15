@@ -63,16 +63,16 @@ class User extends Authenticatable
 
     public function dokter()
     {
-        return $this->hasOne(Dokter::class, 'id_user', 'iduser');
+        return $this->hasOne(Dokter::class, 'id_user', 'iduser')->withTrashed();
     }
 
     public function perawat()
     {
-        return $this->hasOne(Perawat::class, 'id_user', 'iduser');
+        return $this->hasOne(Perawat::class, 'id_user', 'iduser')->withTrashed();
     }
 
     public function pemilik()
     {
-        return $this->hasOne(Pemilik::class, 'iduser', 'iduser');
+        return $this->hasOne(Pemilik::class, 'iduser', 'iduser')->withTrashed();
     }
 }

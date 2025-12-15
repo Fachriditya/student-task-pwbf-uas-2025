@@ -33,7 +33,7 @@
             <tbody>
                 @forelse ($pemilik as $item)
                     <tr>
-                        <td class="text-center">{{ $item->idpemilik }}</td>
+                        <td class="text-center">{{ $loop->iteration }}}</td>
                         <td>{{ $item->user->nama ?? 'User Tidak Ditemukan' }}</td>
                         <td>{{ $item->no_wa }}</td>
                         <td>{{ Str::limit($item->alamat, 50) }}</td>

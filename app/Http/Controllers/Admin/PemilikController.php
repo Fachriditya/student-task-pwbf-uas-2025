@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use App\Models\Pemilik;
 use App\Models\User;
 use App\Models\Role;
+use App\Models\RoleUser;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
 
@@ -14,8 +15,12 @@ class PemilikController extends Controller
 {
     public function index()
     {
-        $pemilik = Pemilik::with('user')->orderBy('idpemilik', 'desc')->get();
-        return view('admin.pemilik.index', compact('pemilik'));
+        $pemilikUsers = RoleUser::with(['user.pemilik'])
+                        ->where('idrole', 5)
+                        ->orderBy('idrole_user', 'desc')
+                        ->get();
+
+        return view('admin.pemilik.index', compact('pemilikUsers'));
     }
 
     public function create()
@@ -47,11 +52,9 @@ class PemilikController extends Controller
                                ->orWhere('nama_role', 'pemilik')
                                ->first();
 
-            if (!$rolePemilik) {
-                throw new \Exception("Role 'Pemilik' tidak ditemukan. Pastikan ada data di tabel role dengan nama_role = 'Pemilik'.");
-            }
+            $roleId = $rolePemilik ? $rolePemilik->idrole : 5;
 
-            $user->roles()->attach($rolePemilik->idrole, ['status' => 1]);
+            $user->roles()->attach($roleId, ['status' => 1]);
 
             Pemilik::create([
                 'iduser' => $user->iduser,
@@ -62,6 +65,7 @@ class PemilikController extends Controller
             DB::commit();
 
             return redirect()->route('admin.pemilik.index')->with('success', 'Data pemilik & akun berhasil dibuat.');
+
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', 'Gagal menyimpan: ' . $e->getMessage())->withInput();
@@ -70,17 +74,21 @@ class PemilikController extends Controller
 
     public function edit($id)
     {
-        $pemilik = Pemilik::with('user')->findOrFail($id);
-        return view('admin.pemilik.edit', compact('pemilik'));
+        $roleUser = RoleUser::with(['user.pemilik'])->findOrFail($id);
+        
+        $profil = $roleUser->user->pemilik ?? new Pemilik();
+
+        return view('admin.pemilik.edit', compact('roleUser', 'profil'));
     }
 
     public function update(Request $request, $id)
     {
-        $pemilik = Pemilik::findOrFail($id);
+        $roleUser = RoleUser::findOrFail($id);
+        $user = $roleUser->user;
 
         $request->validate([
             'nama'     => 'required|string|max:255',
-            'email'    => 'required|string|email|max:255|unique:user,email,' . $pemilik->iduser . ',iduser',
+            'email'    => 'required|string|email|max:255|unique:user,email,' . $user->iduser . ',iduser',
             'password' => 'nullable|string|min:6',
             'no_wa'    => 'required|string|max:45',
             'alamat'   => 'nullable|string|max:100',
@@ -93,21 +101,25 @@ class PemilikController extends Controller
                 'nama'  => $request->nama,
                 'email' => $request->email,
             ];
-
+            
             if ($request->filled('password')) {
                 $dataUser['password'] = Hash::make($request->password);
             }
+            
+            $user->update($dataUser);
 
-            $pemilik->user->update($dataUser);
-
-            $pemilik->update([
-                'no_wa'  => $request->no_wa,
-                'alamat' => $request->alamat,
-            ]);
+            Pemilik::updateOrCreate(
+                ['iduser' => $user->iduser], 
+                [
+                    'no_wa'  => $request->no_wa,
+                    'alamat' => $request->alamat,
+                ]
+            );
 
             DB::commit();
 
             return redirect()->route('admin.pemilik.index')->with('success', 'Data pemilik diperbarui.');
+
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', 'Gagal update: ' . $e->getMessage())->withInput();
@@ -119,18 +131,21 @@ class PemilikController extends Controller
         DB::beginTransaction();
 
         try {
-            $pemilik = Pemilik::findOrFail($id);
-            $user    = $pemilik->user;
+            $roleUser = RoleUser::findOrFail($id);
+            $user = $roleUser->user;
 
-            $pemilik->delete();
+            if ($user->pemilik) {
+                $user->pemilik->delete();
+            }
+
+            $roleUser->delete();
 
             if ($user) {
-                $user->roles()->detach();
                 $user->delete();
             }
 
             DB::commit();
-            return redirect()->route('admin.pemilik.index')->with('success', 'Data pemilik dan akun berhasil dihapus.');
+            return redirect()->route('admin.pemilik.index')->with('success', 'Akses pemilik dicabut dan data dihapus.');
         } catch (\Exception $e) {
             DB::rollback();
             return redirect()->back()->with('error', 'Gagal menghapus: ' . $e->getMessage());

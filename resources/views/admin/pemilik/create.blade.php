@@ -16,8 +16,8 @@
         <form action="{{ route('admin.pemilik.store') }}" method="POST">
             @csrf
             
-            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px;">
-                <h3 style="margin-top: 0; font-size: 1.1em; color: #1e3a8a; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Data Akun</h3>
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 5px; margin-bottom: 20px; border: 1px solid #ddd;">
+                <h3 style="margin-top: 0; font-size: 1.1em; color: #1e3a8a; border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-bottom: 15px;">Data Akun</h3>
                 
                 <div class="mb-3">
                     <label for="nama" class="form-label">Nama Lengkap</label>

@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\Pemilik;
+use App\Models\Dokter;
+use App\Models\Perawat;
 
 class RoleController extends Controller
 {
@@ -33,9 +36,13 @@ class RoleController extends Controller
         try {
             $user = User::findOrFail($request->iduser);
             
-            $user->roles()->attach($request->idrole, ['status' => 1]);
+            if (!$user->roles()->where('role_user.idrole', $request->idrole)->exists()) {
+                $user->roles()->attach($request->idrole, ['status' => 1]);
+            }
 
-            return redirect()->route('admin.role.index')->with('success', 'Role berhasil ditambahkan ke user.');
+            $this->generateProfileData($user->iduser, $request->idrole);
+
+            return redirect()->route('admin.role.index')->with('success', 'Role berhasil ditambahkan dan profil pengguna disesuaikan.');
 
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Gagal: ' . $e->getMessage());
@@ -61,13 +68,14 @@ class RoleController extends Controller
             
             $user->roles()->sync([$request->idrole => ['status' => 1]]);
 
-            return redirect()->route('admin.role.index')->with('success', 'Role user berhasil diperbarui.');
+            $this->generateProfileData($user->iduser, $request->idrole);
+
+            return redirect()->route('admin.role.index')->with('success', 'Role user berhasil diperbarui dan profil disesuaikan.');
 
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Gagal update: ' . $e->getMessage());
         }
     }
-
     public function destroy($id)
     {
         try {
@@ -81,4 +89,45 @@ class RoleController extends Controller
             return redirect()->back()->with('error', 'Gagal hapus: ' . $e->getMessage());
         }
     }
+
+    private function generateProfileData($idUser, $idRole)
+    {
+        $role = Role::find($idRole);
+        
+        if (!$role) return;
+
+        $rawRoleName = $role->nama_role ?? $role->role ?? $role->nama ?? '';
+        $namaRole = strtolower(trim($rawRoleName));
+
+        if ($namaRole === 'pemilik') {
+            Pemilik::firstOrCreate(
+                ['iduser' => $idUser], 
+                [
+                    'alamat' => '-',
+                    'no_wa' => '-'
+                ]
+            );
+        } 
+        elseif ($namaRole === 'dokter') {
+            Dokter::firstOrCreate(
+                ['id_user' => $idUser],
+                [
+                    'alamat' => '-', 
+                    'no_hp' => '-', 
+                    'bidang_dokter' => 'Umum',
+                    'jenis_kelamin' => 'L'
+                ]
+            );
+        } 
+        elseif ($namaRole === 'perawat') {
+            Perawat::firstOrCreate(
+                ['id_user' => $idUser],
+                [
+                    'alamat' => '-',
+                    'no_hp' => '-'
+                ]
+            );
+        }
+    }
+
 }

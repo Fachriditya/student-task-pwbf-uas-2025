@@ -21,7 +21,7 @@
         <table class="data-table">
             <thead>
                 <tr>
-                    <th class="text-center" style="width: 5%;">ID</th>
+                    <th class="text-center" style="width: 5%;">No</th>
                     <th style="width: 25%;">Nama Pemilik (User)</th>
                     <th style="width: 15%;">No. WhatsApp</th>
                     <th>Alamat</th>
@@ -29,17 +29,29 @@
                 </tr>
             </thead>
             <tbody>
-                @forelse ($pemilik as $item)
+                @forelse ($pemilikUsers as $item)
                     <tr>
-                        <td class="text-center">{{ $item->idpemilik }}</td>
-                        <td>{{ $item->user->nama ?? 'User Tidak Ditemukan' }}</td>
-                        <td>{{ $item->no_wa }}</td>
-                        <td>{{ Str::limit($item->alamat, 50) }}</td>
+                        <td class="text-center">
+                            <span>
+                                {{ $item->user->pemilik->idpemilik ?? '-' }}
+                            </span>
+                        </td>
+                        <td>
+                            <strong>{{ $item->user->nama ?? 'User Tidak Ditemukan' }}</strong>
+                            <br>
+                            <small class="text-muted" style="color: #666;">{{ $item->user->email ?? '-' }}</small>
+                        </td>
+                        <td>
+                            {{ $item->user->pemilik->no_wa ?? '-' }}
+                        </td>
+                        <td>
+                            {{ Str::limit($item->user->pemilik->alamat ?? '-', 50) }}
+                        </td>
                         <td class="text-left">
                             <div class="action-buttons">
-                                <a href="{{ route('admin.pemilik.edit', $item->idpemilik) }}" class="btn btn-blue">Edit</a>
+                                <a href="{{ route('admin.pemilik.edit', $item->idrole_user) }}" class="btn btn-blue">Edit</a>
                                 
-                                <form action="{{ route('admin.pemilik.destroy', $item->idpemilik) }}" method="POST" class="form-delete" onsubmit="return confirm('Hapus data pemilik {{ $item->user->nama ?? `ini` }}?');">
+                                <form action="{{ route('admin.pemilik.destroy', $item->idrole_user) }}" method="POST" class="form-delete" onsubmit="return confirm('Hapus data pemilik {{ $item->user->nama ?? `ini` }}? User akun juga mungkin akan terhapus.');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-red">Hapus</button>

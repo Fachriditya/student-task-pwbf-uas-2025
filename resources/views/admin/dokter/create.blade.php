@@ -27,7 +27,7 @@
                     <option value="">-- Pilih Akun User --</option>
                     @foreach($users as $u)
                         <option value="{{ $u->iduser }}" {{ old('id_user') == $u->iduser ? 'selected' : '' }}>
-                            {{ $u->nama }} ({{ $u->email }})
+                            {{ $u->user->nama ?? 'User Tidak Ditemukan' }} ({{ $u->user->email ?? '-' }})
                         </option>
                     @endforeach
                 </select>

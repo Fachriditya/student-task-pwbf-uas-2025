@@ -28,7 +28,18 @@ class RoleUser extends Model
         'deleted_by'
     ];
 
+    protected static function boot()
+    {
+        parent::boot();
 
+        static::deleting(function ($model) {
+            if (Auth::check()) {
+                $model->deleted_by = Auth::id();
+                $model->save();
+            }
+        });
+    }
+    
     public function role()
     {
         return $this->belongsTo(Role::class, 'idrole', 'idrole')->withTrashed();
