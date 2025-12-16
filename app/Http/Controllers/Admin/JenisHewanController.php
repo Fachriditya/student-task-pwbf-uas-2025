@@ -89,20 +89,20 @@ class JenisHewanController extends Controller
 
     public function destroy($id)
     {
-        try {
-            DB::table('jenis_hewan')->where('idjenis_hewan', $id)->delete();
+    try {
+        $jenisHewan = JenisHewan::findOrFail($id);
+        $jenisHewan->delete();
 
+        return redirect()->route('admin.jenis-hewan.index')
+                         ->with('success', 'Data jenis hewan berhasil dihapus!');
+
+    } catch (\Illuminate\Database\QueryException $e) {
+        if ($e->getCode() == '23000') {
             return redirect()->route('admin.jenis-hewan.index')
-                             ->with('success', 'Data jenis hewan berhasil dihapus!');
-
-        } catch (\Illuminate\Database\QueryException $e) {
-            if ($e->getCode() == '23000') {
-                return redirect()->route('admin.jenis-hewan.index')
-                                 ->with('error', 'Data tidak bisa dihapus karena masih digunakan oleh tabel Ras Hewan.');
-            }
-
-            return redirect()->route('admin.jenis-hewan.index')
-                             ->with('error', 'Terjadi kesalahan saat menghapus data.');
+                             ->with('error', 'Data tidak bisa dihapus karena masih digunakan.');
+        }
+        return redirect()->route('admin.jenis-hewan.index')
+                         ->with('error', 'Terjadi kesalahan saat menghapus data.');
         }
     }
 }
